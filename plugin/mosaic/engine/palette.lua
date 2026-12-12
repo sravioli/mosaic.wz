@@ -201,7 +201,10 @@ function M.tab(ctx, defaults)
   if ctx.tab then
     local unseen = user.unseen
     if unseen == nil then
-      unseen = defaults.unseen or "*"
+      unseen = defaults.unseen
+    end
+    if unseen == nil then
+      unseen = "*"
     end
     local index = user.index
     if index == nil then
