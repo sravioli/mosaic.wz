@@ -83,11 +83,13 @@ function M.format(tab, tabs, _panes, cfg, hover, max_width)
   if type(list) == "table" and (list.active or list.inactive) then
     list = tab.is_active and (list.active or list.inactive) or (list.inactive or list.active)
   end
+  -- The last title handed to the preset, and its coloured pieces.
+  local shown, spans = nil, {}
   local function inner(max_cells)
     if type(list) == "table" then
       return content.compose(list, ctx, max_cells, title_fn)
     end
-    return title_fn(tab, max_cells)
+    return title_fn(tab, max_cells), {}
   end
   local pad_l, pad_r = 0, 0
   if type(style.padding) == "table" then
@@ -99,11 +101,19 @@ function M.format(tab, tabs, _panes, cfg, hover, max_width)
   ---@return string
   function ctx.title(max_cells)
     max_cells = math.max(0, max_cells)
+    local body, pieces
     if pad_l + pad_r == 0 then
-      return inner(max_cells)
+      body, pieces = inner(max_cells)
+      shown, spans = body, pieces
+      return body
     end
-    local body = inner(math.max(0, max_cells - pad_l - pad_r))
-    return (" "):rep(pad_l) .. body .. (" "):rep(pad_r)
+    body, pieces = inner(math.max(0, max_cells - pad_l - pad_r))
+    shown = (" "):rep(pad_l) .. body .. (" "):rep(pad_r)
+    spans = {}
+    for i, sp in ipairs(pieces) do
+      spans[i] = { sp[1] + pad_l, sp[2] + pad_l, sp[3] }
+    end
+    return shown
   end
 
   local segments = opts.format(ctx)
@@ -116,13 +126,43 @@ function M.format(tab, tabs, _panes, cfg, hover, max_width)
   end
   for _, seg in ipairs(segments) do
     local text = seg[3] or ""
-    cell:append(seg[1] or bar, seg[2], text, seg[4])
+    local at = #spans > 0 and shown ~= "" and text:find(shown, 1, true)
+    if at then
+      M.append_colored(cell, seg, bar, at - 1, spans, ctx.theme)
+      spans = {} -- the title shows once
+    else
+      cell:append(seg[1] or bar, seg[2], text, seg[4])
+    end
     width = width + str.width(text)
   end
 
   budget.record(tab.tab_index, width)
   budget.set_count(#tabs)
   return cell:format()
+end
+
+---Append segment `seg`, whose text holds the title at byte offset `base`,
+---with each span of the title in its own foreground colour.
+---@param cell  table   ribbon
+---@param seg   table   `{ bg, fg, text, attributes }`
+---@param bar   string|nil
+---@param base  integer
+---@param spans table   `{ from, to, color }` byte ranges in the title
+---@param theme table
+function M.append_colored(cell, seg, bar, base, spans, theme)
+  local text, bg, attrs = seg[3], seg[1] or bar, seg[4]
+  local pos = 1
+  for _, sp in ipairs(spans) do
+    local from, to = base + sp[1], base + sp[2]
+    if from > pos then
+      cell:append(bg, seg[2], text:sub(pos, from - 1), attrs)
+    end
+    cell:append(bg, palette.resolve(theme, sp[3]), text:sub(from, to), attrs)
+    pos = to + 1
+  end
+  if pos <= #text then
+    cell:append(bg, seg[2], text:sub(pos), attrs)
+  end
 end
 
 -- Columns the fancy tab chrome adds around a title (padding, close button).

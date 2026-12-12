@@ -144,16 +144,22 @@ end
 
 ---Join evaluated pieces: one space between two components, none around
 ---literal strings, so `{ "parent", "/", "cwd" }` reads `src/mosaic`.
----@param  pieces { text: string, literal: boolean }[]
+---@param  pieces { text: string, literal: boolean, color?: any }[]
+---@param  spans? table filled with `{ from, to, color }` byte ranges of coloured pieces
 ---@return string
-local function join(pieces)
-  local out = {}
+local function join(pieces, spans)
+  local out, pos = {}, 0
   for i, p in ipairs(pieces) do
     local prev = pieces[i - 1]
     if prev and not prev.literal and not p.literal then
       out[#out + 1] = " "
+      pos = pos + 1
+    end
+    if spans and p.color ~= nil and p.text ~= "" then
+      spans[#spans + 1] = { pos + 1, pos + #p.text, p.color }
     end
     out[#out + 1] = p.text
+    pos = pos + #p.text
   end
   return table.concat(out)
 end
@@ -165,6 +171,7 @@ end
 ---@param  max      integer
 ---@param  title_fn fun(tab: table, max: integer): string
 ---@return string
+---@return table spans `{ from, to, color }` byte ranges of components with a `color`
 function M.compose(list, ctx, max, title_fn)
   local pieces, title_at = {}, nil
   for _, raw in ipairs(list) do
@@ -182,7 +189,14 @@ function M.compose(list, ctx, max, title_fn)
         text = M.COMPONENTS[item.name](ctx.tab, item.opts, ctx)
       end
       if text ~= nil and text ~= "" then
-        pieces[#pieces + 1] = { text = tostring(text), literal = item.kind == "literal" }
+        -- A colour for this piece alone; the `icon` component also takes
+        -- `colors.icon` from `tabs.style` (and so from a rule).
+        local color = item.opts.color
+        if color == nil and item.name == "icon" then
+          color = ((ctx.style or {}).colors or {}).icon
+        end
+        pieces[#pieces + 1] =
+          { text = tostring(text), literal = item.kind == "literal", color = color }
       end
     end
   end
@@ -216,11 +230,13 @@ function M.compose(list, ctx, max, title_fn)
       end
     end
   end
-  local text = join(pieces)
+  local spans = {}
+  local text = join(pieces, spans)
   if str.width(text) > max then
     text = max > 1 and str.truncate("right", text, max) or ""
+    spans = {} -- the cut moved the pieces
   end
-  return text
+  return text, spans
 end
 
 -- ── Rules ───────────────────────────────────────────────────────────────────
