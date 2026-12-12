@@ -176,16 +176,7 @@ describe("mosaic.api", function()
   end)
 
   describe("presets", function()
-    local PRESETS = {
-      "powerline",
-      "minimal",
-      "bubbles",
-      "slanted",
-      "slanted-inverted",
-      "blocks",
-      "brackets",
-      "pure",
-    }
+    local PRESETS = dofile "spec/support/presets.lua"
 
     local function render_preset(name, s)
       mosaic = fresh()

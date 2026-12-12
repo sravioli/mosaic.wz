@@ -3,16 +3,7 @@ local wezterm = require "wezterm"
 local scenarios = dofile "spec/support/scenarios.lua"
 local tabs = dofile "spec/support/tabs.lua"
 
-local PRESETS = {
-  "powerline",
-  "minimal",
-  "bubbles",
-  "slanted",
-  "slanted-inverted",
-  "blocks",
-  "brackets",
-  "pure",
-}
+local PRESETS = dofile "spec/support/presets.lua"
 
 local function fresh(opts)
   for k in pairs(package.loaded) do
@@ -135,6 +126,73 @@ describe("module options", function()
   end)
 end)
 
+describe("presets per module and group", function()
+  local function right(opts)
+    local _, r = bar(opts)
+    return r
+  end
+  local modules = { a = content "A", b = content "B" }
+
+  it("options[name].preset decorates that module alone", function()
+    local want = right { preset = "blocks", layout = { right = { "a" } }, modules = modules }
+    local got = right {
+      preset = "minimal",
+      layout = { right = { "a" } },
+      modules = modules,
+      options = { a = { preset = "blocks" } },
+    }
+    assert.equal(want, got)
+  end)
+
+  it("a group's preset decorates its modules", function()
+    local want =
+      right { preset = "powerline", layout = { right = { { "a", "b" } } }, modules = modules }
+    local got = right {
+      preset = "minimal",
+      layout = { right = { { "a", "b", preset = "powerline" } } },
+      modules = modules,
+    }
+    assert.equal(want, got)
+  end)
+
+  it("a module's preset wins over its group's", function()
+    local got = right {
+      preset = "minimal",
+      layout = { right = { { "a", preset = "powerline" } } },
+      modules = modules,
+      options = { a = { preset = "blocks" } },
+    }
+    assert.equal(
+      right { preset = "blocks", layout = { right = { { "a" } } }, modules = modules },
+      got
+    )
+  end)
+
+  it("falls back to the global decorator for an unknown preset, reported once", function()
+    local opts = {
+      preset = "minimal",
+      layout = { right = { "a" } },
+      modules = modules,
+      options = { a = { preset = "nope" } },
+    }
+    local mosaic = fresh(opts)
+    local window, pane = scenarios.build(scenarios.list[16])
+    mosaic.refresh(window, pane)
+    mosaic.refresh(window, pane)
+    local n = 0
+    for _, issue in ipairs(require("mosaic.engine.config").issues) do
+      if issue:find("nope", 1, true) then
+        n = n + 1
+      end
+    end
+    assert.equal(1, n)
+    assert.equal(
+      right { preset = "minimal", layout = { right = { "a" } }, modules = modules },
+      window._right
+    )
+  end)
+end)
+
 describe("module options over the preset", function()
   for _, preset in ipairs(PRESETS) do
     it(preset .. " keeps options padding", function()
@@ -208,7 +266,16 @@ describe("decorator style", function()
     assert.equal("#123456", mosaic.palette.resolve(theme, "#123456"))
   end)
 
-  for _, preset in ipairs { "powerline", "bubbles", "slanted", "blocks" } do
+  for _, preset in ipairs {
+    "powerline",
+    "bubbles",
+    "slanted",
+    "blocks",
+    "rainbow",
+    "airline",
+    "tmux",
+    "split",
+  } do
     it(preset .. " takes style.text for text on filled modules", function()
       local left = bar {
         preset = preset,
@@ -220,7 +287,7 @@ describe("decorator style", function()
     end)
   end
 
-  for _, preset in ipairs { "brackets", "pure" } do
+  for _, preset in ipairs { "brackets", "pure", "classic" } do
     it(preset .. " takes style.dim for muted parts", function()
       local module = content "A"
       module.icon = { enabled = true, value = "I" }
@@ -233,6 +300,29 @@ describe("decorator style", function()
       assert.is_true(has(right, "Foreground={Color=#0a0b0c}"), right)
     end)
   end
+
+  it("split puts the text on style.dim", function()
+    local module = content "A"
+    module.icon = { enabled = true, value = "I" }
+    local _, right = bar {
+      preset = "split",
+      layout = { right = { "a" } },
+      modules = { a = module },
+      style = { dim = "#0a0b0c" },
+    }
+    assert.is_true(has(right, "Background={Color=#0a0b0c}"), right)
+  end)
+
+  it("rainbow chains each arrow out of the previous module's colour", function()
+    local _, right = bar {
+      preset = "rainbow",
+      layout = { right = { { "a", "b" } } },
+      modules = { a = content "A", b = content "B" },
+      style = { colors = { a = "#aa0000", b = "#00bb00" } },
+    }
+    local codes = right:gsub("\27", "")
+    assert.is_true(has(codes, "{Background={Color=#aa0000}}{Foreground={Color=#00bb00}}"), codes)
+  end)
 
   it("powerline takes the gradient base and stops", function()
     local _, right = bar {
@@ -322,6 +412,26 @@ describe("tabs.style", function()
       assert.is_string(format(s.tab, { s.tab }, nil, cfg, false, s.width))
     end)
   end
+
+  for _, preset in ipairs { "split", "classic" } do
+    it(preset .. " draws the tab surface from colors.dim", function()
+      local _, format =
+        fresh { preset = preset, tabs = { style = { colors = { dim = "#0a0b0c" } } } }
+      assert.is_true(has(render(format, scenario "shell/active/0@34"), "Color=#0a0b0c"))
+    end)
+  end
+
+  it("tmux keeps the index on unseen tabs and flags them with #", function()
+    local _, format = fresh { preset = "tmux" }
+    local text = plain(render(format, scenario "shell/unseen/0@34"))
+    assert.is_true(has(text, "0:"), text)
+    assert.is_true(has(text, "#"), text)
+  end)
+
+  it("tmux flags the active tab with *", function()
+    local _, format = fresh { preset = "tmux" }
+    assert.is_true(has(plain(render(format, scenario "shell/active/0@34")), "*"))
+  end)
 
   it("reaches the fancy tab bar", function()
     local _, format =

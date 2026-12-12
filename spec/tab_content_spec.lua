@@ -2,16 +2,7 @@ local wezterm = require "wezterm"
 
 local tabs = dofile "spec/support/tabs.lua"
 
-local PRESETS = {
-  "powerline",
-  "minimal",
-  "bubbles",
-  "slanted",
-  "slanted-inverted",
-  "blocks",
-  "brackets",
-  "pure",
-}
+local PRESETS = dofile "spec/support/presets.lua"
 
 local function fresh(opts)
   for k in pairs(package.loaded) do
@@ -95,6 +86,40 @@ describe("tabs.content", function()
       },
     }, tab()))
     assert.is_true(has(out, nf.custom_neovim .. " nvim source/mosaic #0"), out)
+  end)
+
+  it("colours only a component with color", function()
+    local out = draw({
+      preset = "minimal",
+      tabs = { content = { { "cwd", color = "#00ff00" }, "process" } },
+    }, tab())
+    local codes = out:gsub("\27", "")
+    assert.is_true(has(codes, "{Foreground={Color=#00ff00}}mosaic{"), codes)
+    -- The rest of the title keeps the preset's colour.
+    assert.is_false(has(codes, "{Foreground={Color=#00ff00}}mosaic nvim"), codes)
+    assert.equal(" 1 mosaic " .. wezterm.nerdfonts.custom_neovim .. " nvim ", plain(out))
+  end)
+
+  it("lets a rule colour only the icon with colors.icon", function()
+    local out = draw({
+      preset = "bubbles",
+      tabs = {
+        content = { "icon", "process" },
+        rules = {
+          { match = { process = "nvim" }, icon = "V", style = { colors = { icon = "#00ff00" } } },
+        },
+      },
+    }, tab())
+    local codes = out:gsub("\27", "")
+    assert.is_true(has(codes, "{Foreground={Color=#00ff00}}V{"), codes)
+  end)
+
+  it("drops the colours when the title is cut", function()
+    local out = draw({
+      preset = "minimal",
+      tabs = { content = { { "cwd", color = "#00ff00", full = true } } },
+    }, tab(), 8)
+    assert.is_false(has(out, "#00ff00"), out)
   end)
 
   it("uses the active and inactive lists by state", function()

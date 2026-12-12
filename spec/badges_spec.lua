@@ -220,7 +220,9 @@ describe("tabs.badges", function()
     end
     mosaic.refresh(window, active)
     local text = window._right:gsub("\27%b{}", "")
-    assert.is_true(has(text, "W 1"), text)
-    assert.is_true(has(window._right, "#ff0000"), window._right)
+    -- A neutral count: not the first badge's icon or colour.
+    assert.is_true(has(text, " 1"), text)
+    assert.is_false(has(text, "W"), text)
+    assert.is_false(has(window._right, "#ff0000"), window._right)
   end)
 end)

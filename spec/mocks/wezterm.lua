@@ -347,6 +347,15 @@ end
 function Color:lighten(f)
   return setmetatable({ hex = self.hex .. "+l" .. f }, Color)
 end
+-- Lightness of a `#rrggbb` colour (hue and saturation are not needed yet).
+function Color:hsla()
+  local r, g, b = self.hex:match "^#(%x%x)(%x%x)(%x%x)$"
+  if not r then
+    return 0, 0, 0, 1
+  end
+  r, g, b = tonumber(r, 16), tonumber(g, 16), tonumber(b, 16)
+  return 0, 0, (math.max(r, g, b) + math.min(r, g, b)) / 510, 1
+end
 M.color = {
   parse = function(hex)
     return setmetatable({ hex = tostring(hex) }, Color)
