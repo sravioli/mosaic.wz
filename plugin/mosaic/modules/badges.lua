@@ -2,8 +2,8 @@
 ---@author sravioli
 ---@license GNU-GPLv2
 
----How many other tabs have a badge (see `tabs.badges`), in the colour
----of the first one's badge; hidden at zero.
+---How many other tabs have a badge (see `tabs.badges`); hidden at zero.
+---One neutral glyph for all of them: the tabs show which badge each has.
 
 local icons = require "mosaic.engine.icons"
 
@@ -14,16 +14,14 @@ return function(window)
   if #pending == 0 then
     return { enabled = false }
   end
-  local first = pending[1]
   return {
     enabled = true,
     cond = true,
     can_hide = true,
-    tint = first.color,
     padding = { left = 1 },
     icon = {
       enabled = true,
-      value = first.icon or icons.symbol "Badge.bell",
+      value = icons.symbol "Badge.bell_outline",
       padding = { right = 1 },
     },
     text = { enabled = true, value = tostring(#pending) },
