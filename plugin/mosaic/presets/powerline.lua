@@ -72,6 +72,9 @@ local function decorate(spec, ctx)
     return out
   end
 
+  -- One column of segment colour on both sides, also for text-last modules
+  -- (a notice) that would otherwise touch the next arrow.
+  out = mosaic.pad_inside(spec)
   local stops, text_fg = mosaic.palette.stops(ctx.theme, ctx.count, ctx.style.gradient)
   text_fg = mosaic.palette.pick(ctx, "text", text_fg)
   local names = ctx.names or { ctx.name }
