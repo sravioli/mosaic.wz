@@ -114,6 +114,26 @@ You need:
 - When you change public behavior, add or update the Busted tests in `spec/`.
   Each bug fix needs a regression test.
 
+- When you add a preset, add it to `spec/support/presets.lua`, so every
+  preset spec runs it, and to the readme gallery with its screenshots.
+
+## Screenshots
+
+The readme's pictures come from `scripts/screenshots.sh`, which opens WezTerm
+windows and captures them with Spectacle (KDE Plasma), in kanagawa-wave and
+kanagawa-lotus. Leave the session alone while it runs: each window must keep
+the focus until it is captured. Check every picture afterwards, since a window
+that lost the focus can still be saved.
+
+```sh
+scripts/screenshots.sh rainbow tmux    # presets: .github/assets/presets/
+scripts/screenshots.sh --showcase      # tabs and notices: .github/assets/showcase/
+scripts/screenshots.sh badges          # one showcase scene
+```
+
+The showcase scenes live in `scripts/screenshot.wezterm.lua` and run nvim,
+gitui, top and yazi.
+
 ## Contribution workflow
 
 ### Fork and clone

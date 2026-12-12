@@ -12,13 +12,13 @@ A status bar engine for [WezTerm](https://wezterm.org/).
 
 You build the bar from modules, and mosaic fits them into the columns the tab
 bar leaves free. Modules shrink to shorter variants, drop to icon-only,
-truncate, or hide, instead of overflowing. Pick one of eight presets for a
+truncate, or hide, instead of overflowing. Pick one of thirteen presets for a
 working bar in two lines, or write your own modules: static tables or
 functions called on every repaint, with conditions, styles, separators,
 fitting strategies and per-module refresh caching, much like heirline.nvim
 components.
 
-[Quick start](#quick-start) · [Presets](#pick-a-preset) · [Documentation](#documentation) · [License](#license)
+[Quick start](#quick-start) · [Presets](#pick-a-preset) · [Tabs and notices](#tabs-and-notices) · [Documentation](#documentation) · [License](#license)
 
 ## Quick start
 
@@ -151,9 +151,185 @@ Dim text with each icon in its accent colour, no backgrounds or separator glyphs
   <img src="assets/presets/dark/pure.png" alt="The pure preset" width="1400">
 </picture>
 
+### `rainbow`
+
+Chained powerline segments, each in its module's colour, as in powerlevel10k's rainbow style and starship's pastel powerline.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/presets/light/rainbow.png">
+  <img src="assets/presets/dark/rainbow.png" alt="The rainbow preset" width="1400">
+</picture>
+
+### `airline`
+
+The same chained segments in a gradient that fades toward the middle of the bar, as in vim-airline and lualine.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/presets/light/airline.png">
+  <img src="assets/presets/dark/airline.png" alt="The airline preset" width="1400">
+</picture>
+
+### `tmux`
+
+tmux's default status line: dark text on a green strip, `[workspace]` on the left and `0:title*` tabs.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/presets/light/tmux.png">
+  <img src="assets/presets/dark/tmux.png" alt="The tmux preset" width="1400">
+</picture>
+
+### `split`
+
+Two-tone flat modules, the icon on its colour and the text on a muted surface, as in catppuccin's tmux status modules.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/presets/light/split.png">
+  <img src="assets/presets/dark/split.png" alt="The split preset" width="1400">
+</picture>
+
+### `classic`
+
+Every module in its colour on one shared surface, thin dividers inside a group and hard arrows at its ends, as in powerlevel10k's classic style.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/presets/light/classic.png">
+  <img src="assets/presets/dark/classic.png" alt="The classic preset" width="1400">
+</picture>
+
 Each preset supplies a layout, styles every module and tab, and draws the
-new-tab button to match. Presets are built only from the public API, so any
+new-tab button to match. A single module or group can take another preset's
+style too; see [mixing presets](../docs/configuration.md#mixing-presets). Presets are built only from the public API, so any
 of them can be reproduced, or forked, in your own config.
+
+## Tabs and notices
+
+Every preset draws the tabs too, and they can say what runs in them, who
+needs you, and how far a build has got. These shots use `powerline` (the first
+three with the status bar off); the scenes are in
+`scripts/screenshot.wezterm.lua`.
+
+### What runs where
+
+Compose tab text from components. `process` shows the foreground program's
+icon and name, so nvim, gitui, top and yazi each read at a glance:
+
+```lua
+tabs = { content = { "process", "cwd" } }
+```
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/showcase/light/programs.png">
+  <img src="assets/showcase/dark/programs.png" alt="Tabs showing nvim, gitui, top, yazi and fish with their icons" width="1400">
+</picture>
+
+### Colours by program, directory or host
+
+Rules recolour and re-icon a tab by its process, directory, domain, title or
+a user variable:
+
+```lua
+tabs = {
+  content = { "icon", { "process", icon = false }, "cwd" },
+  rules = {
+    { match = { process = "nvim" }, style = { colors = { active = 3, inactive = 3 } }, icon = wezterm.nerdfonts.custom_vim },
+    { match = { process = "top" }, style = { colors = { active = 2, inactive = 2 } }, icon = wezterm.nerdfonts.md_pulse },
+    { match = { cwd = { pattern = "^/etc" } }, style = { colors = { active = 4, inactive = 4 } }, icon = wezterm.nerdfonts.md_cog },
+  },
+}
+```
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/showcase/light/rules.png">
+  <img src="assets/showcase/dark/rules.png" alt="Tabs coloured by rule: nvim green, top red, a shell in /etc yellow" width="1400">
+</picture>
+
+### Colour only the icon
+
+`colors.icon` in a rule's style colours just the rule's icon, and the tab
+keeps its state colours. Any component takes a `color` of its own the same
+way, e.g. `{ "cwd", color = 4 }`:
+
+```lua
+rules = {
+  { match = { process = "nvim" }, style = { colors = { icon = 3 } }, icon = wezterm.nerdfonts.custom_vim },
+  { match = { process = "top" }, style = { colors = { icon = 2 } }, icon = wezterm.nerdfonts.md_pulse },
+  { match = { cwd = { pattern = "^/etc" } }, style = { colors = { icon = 4 } }, icon = wezterm.nerdfonts.md_cog },
+},
+```
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/showcase/light/icons.png">
+  <img src="assets/showcase/dark/icons.png" alt="Tabs with only their rule icons coloured: nvim green, top red, /etc yellow" width="1400">
+</picture>
+
+### Tabs that need you
+
+Badges light up a tab on a bell, or when a script or an agent hook sets the
+`badge` user variable (`working`, `waiting`, `done`). The `badges` module
+counts them; `style.raw` draws it as plain coloured text beside the preset's
+segments:
+
+```lua
+tabs = { badges = true },
+layout = { right = { "badges", { "cwd", "hostname", "clock", "battery" } } },
+style = { raw = { "badges" } },
+```
+
+```sh
+printf '\e]1337;SetUserVar=badge=%s\a' "$(printf done | base64)"
+```
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/showcase/light/badges.png">
+  <img src="assets/showcase/dark/badges.png" alt="Tabs badged as working, waiting, done and rung, with a count on the right" width="1400">
+</picture>
+
+### Build progress
+
+Programs that report progress (`OSC 9;4`, such as recent cargo and systemd, or your own
+scripts) fill a circle in their tab, turn it into an alert on error, or show
+an hourglass while the length is unknown. The `progress` module shows the
+active pane's. Needs a WezTerm nightly build.
+
+```lua
+tabs = { content = { "title", "progress" } },
+layout = { right = { "progress", { "cwd", "hostname", "clock", "battery" } } },
+style = { raw = { "progress" } },
+```
+
+```sh
+printf '\e]9;4;1;64\e\\'   # 64%; state 2 is an error, 3 indeterminate, 0 clears
+```
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/showcase/light/progress.png">
+  <img src="assets/showcase/dark/progress.png" alt="Tabs at 64%, an error at 80% and an indeterminate deploy, with 64% on the right" width="1400">
+</picture>
+
+### Notices
+
+`mosaic.notify` shows a message for a while in the `notice` slot; put it in
+the centre of the bar with `layout.center = { "notice" }`, and draw it plain
+with `style.raw = { "notice" }`. Plugins that don't
+depend on mosaic emit an event instead; this is how
+[jetpack.wz](https://github.com/sravioli/jetpack.wz) reports its progress:
+
+```lua
+wezterm.emit("mosaic-notify", window, pane, "jetpack: updating kanagawa.wz 3/12", {
+  seconds = 60,
+  icon = wezterm.nerdfonts.md_sync,
+})
+mosaic.notify(window, "session saved", { seconds = 3 }) -- from your own config
+```
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/showcase/light/notice.png">
+  <img src="assets/showcase/dark/notice.png" alt="A jetpack.wz progress notice in the centre of the bar" width="1400">
+</picture>
+
+See [Tabs](../docs/tabs.md) and
+[Show a message for a while](../docs/usage.md#show-a-message-for-a-while)
+for every option.
 
 ## Documentation
 

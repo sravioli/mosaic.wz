@@ -70,8 +70,10 @@ tabs = {
 | `domain`   | The domain, unless local.                                                           | `icons`, `icon_only`, `show_local`                                  |
 | `icon`     | The icon a matching [rule](#tab-rules) sets.                                        | `default`                                                           |
 
-A string is drawn as written and a function `fun(tab, ctx): string` as it
-returns. Components get one space between them, strings none, so
+Every component also takes `color`, which draws that piece alone in a colour
+of its own (`{ "process", color = 3 }`); the rest of the tab keeps the
+preset's colours. A string is drawn as written and a function
+`fun(tab, ctx): string` as it returns. Components get one space between them, strings none, so
 `"parent", "/", "cwd"` reads `src/mosaic`. A single list applies to every
 tab; hovered tabs use the `inactive` list. When space is short, components
 right of the title go first, then the title is cut. Set `tabs.style.index`
@@ -91,6 +93,10 @@ tabs = {
   },
 }
 ```
+
+To colour only the icon, give the rule `style = { colors = { icon = 3 } }`
+and put the `icon` component in `content`: the tab keeps its state colours
+and only the rule's icon changes colour.
 
 `match` takes `domain`, `cwd`, `process` (the basename), `title` and
 `user_var`. Each value is a string (exact), `{ pattern = "…" }` (Lua

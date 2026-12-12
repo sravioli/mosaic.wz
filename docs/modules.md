@@ -52,7 +52,7 @@
 | `progress`  | Progress the active pane's program reports (`OSC 9;4`), e.g. a build. WezTerm nightly.                   |
 | `window`    | Window title.                                                                                            |
 | `notice`    | Messages from `mosaic.notify`, while they last.                                                          |
-| `badges`    | How many other tabs have a [badge](tabs.md#tab-badges).                                                  |
+| `badges`    | How many other tabs have a [badge](tabs.md#tab-badges), after one neutral glyph.                         |
 
 `update-status` runs on the GUI thread, so no module blocks it. `git` and
 `kube` read a file. `media` asks the player from a timer and only reads the
