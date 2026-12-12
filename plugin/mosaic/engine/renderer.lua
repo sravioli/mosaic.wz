@@ -259,9 +259,9 @@ M.render_layout = function(layout, side)
     if type(entry) == "table" then
       -- ── Sub-layout group: fitted by `Opts.fit` strategy ─────────────────
       local avail = Opts.flexible and (M.width.available - M.width.used) or math.huge
-      M.edge = edge
+      M.edge, M.group_preset = edge, entry.preset
       local formatted, consumed = render_group(entry, avail)
-      M.edge = nil
+      M.edge, M.group_preset = nil, nil
       if formatted ~= "" then
         components[#components + 1] = formatted
         if Opts.flexible then

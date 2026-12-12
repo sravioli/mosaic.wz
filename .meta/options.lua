@@ -12,7 +12,7 @@ error "cannot require a meta file!"
 ---@class Mosaic.Options
 ---@field public enabled?  boolean                                Enable the status bar.
 ---@field public position? "top"|"bottom"                         Screen position of status bar.
----@field public preset?   string                                 Preset supplying the default layout and modules (`powerline`, `minimal`, `bubbles`, `slanted`, `slanted-inverted`, `blocks`, `brackets`, `pure`).
+---@field public preset?   string                                 Preset supplying the default layout and modules (`powerline`, `minimal`, `bubbles`, `slanted`, `slanted-inverted`, `blocks`, `brackets`, `pure`, `rainbow`, `airline`, `tmux`, `split`, `classic`).
 ---@field public flexible? boolean                                Allow the status bar to shrink when space is tight.
 ---@field public fit?      Mosaic.Options.Fit                     Strategy used to fit module groups into the available width.
 ---@field public layout?   Mosaic.Options.Layout|fun(window: Window, pane: Pane): Mosaic.Options.Layout                  Structural arrangement of status bar components.
@@ -51,6 +51,7 @@ error "cannot require a meta file!"
 ---@field public sep?      Mosaic.Module.Sep
 ---@field public update?   number|{ interval?: number, key?: fun(window: Window, pane: Pane): any }|fun(window: Window, pane: Pane): any|false
 ---@field public fmt?      fun(text: string, window: Window, pane: Pane): string Formats the text and every variant.
+---@field public preset?   string   Decorate this module with another preset's style.
 ---@field public format?   string   clock: strftime format.
 ---@field public variants? string[] clock: shorter strftime formats, longest first.
 ---@field public git_root? boolean  cwd: `false` shows the directory itself inside a repository.
@@ -129,8 +130,9 @@ error "cannot require a meta file!"
 ---@field public right? Mosaic.Options.Layout.Item[] List of module names for right-aligned section.
 ---
 ---
+---A module name, or a group of them; a group's `preset` decorates its modules.
 ---@alias Mosaic.Options.Layout.Item
----| (string | string[])
+---| (string | string[] | { [integer]: string, preset?: string })
 ---
 ---
 ---@alias Mosaic.Options.Fit

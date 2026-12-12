@@ -25,7 +25,22 @@ local function fn()
   end, "Expected function")
 end
 
-local item = w.union { w.string():not_empty(), w.array(w.string():not_empty()) }
+-- A group: module names, and an optional `preset` that decorates them.
+local group = w.table():refine(function(t)
+  for k, v in pairs(t) do
+    if k == "preset" then
+      if type(v) ~= "string" or v == "" then
+        return false
+      end
+    elseif type(k) ~= "number" or k < 1 or k > #t or k % 1 ~= 0 then
+      return false
+    elseif type(v) ~= "string" or v == "" then
+      return false
+    end
+  end
+  return true
+end, "Expected an array of module names, with an optional preset")
+local item = w.union { w.string():not_empty(), group }
 
 -- A colour: `theme.ansi` 1-8, `theme.brights` 9-16, "foreground" /
 -- "background", a colour string, or fun(theme): colour.
@@ -200,6 +215,26 @@ local function load_preset(name)
   return preset
 end
 
+local decorators = {}
+
+---The decorator of preset `name`, for a module's `options[name].preset` or a
+---group's `preset`. An unknown name is logged once per `setup` and gives nil.
+---@param  name string
+---@return function|nil
+function M.decorator(name)
+  local d = decorators[name]
+  if d == nil then
+    local preset = load_preset(name)
+    d = preset and type(preset.decorate) == "function" and preset.decorate or false
+    if not d then
+      M.issues = M.issues or {}
+      M.issues[#M.issues + 1] = ("[preset] unknown preset %q"):format(name)
+    end
+    decorators[name] = d
+  end
+  return d or nil
+end
+
 ---Apply options to `M.live`. Safe to call on every config reload.
 ---
 ---Merge rule: the preset supplies `layout` and `modules`; `opts.modules[name]`
@@ -213,6 +248,7 @@ function M.setup(opts)
     opts = nil
   end
   local valid, raw = validate(opts or {})
+  decorators = {}
   local preset = valid.preset and load_preset(valid.preset) or {}
 
   local live = M.live

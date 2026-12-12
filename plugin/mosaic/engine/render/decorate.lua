@@ -97,8 +97,28 @@ local function decorate(module, name, ctx)
   return late_options(decorate_with(module, name, ctx), name)
 end
 
+---The decorator for `name`: its `options[name].preset`, else its group's
+---`preset`, else the global one.
+---@param  name string
+---@return function|nil
+local function decorator_for(name)
+  local config = require "mosaic.engine.config"
+  for _, n in ipairs(M.option_names(name)) do
+    local opts = Opts.options and Opts.options[n]
+    local preset = type(opts) == "table" and opts.preset
+    if type(preset) == "string" then
+      local fn = config.decorator(preset)
+      if fn then
+        return fn
+      end
+    end
+  end
+  local fn = M.group_preset and config.decorator(M.group_preset)
+  return fn or Opts.decorate
+end
+
 decorate_with = function(module, name, ctx)
-  local fn = Opts.decorate
+  local fn = decorator_for(name)
   local style = M.style or Opts.style or {}
   if not fn or module.style ~= nil or module.layout ~= nil then
     return module
