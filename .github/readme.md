@@ -197,9 +197,48 @@ Every module in its colour on one shared surface, thin dividers inside a group a
 </picture>
 
 Each preset supplies a layout, styles every module and tab, and draws the
-new-tab button to match. A single module or group can take another preset's
-style too; see [mixing presets](../docs/configuration.md#mixing-presets). Presets are built only from the public API, so any
+new-tab button to match. Presets are built only from the public API, so any
 of them can be reproduced, or forked, in your own config.
+
+### Mix presets
+
+A group or a single module can take another preset's style. Give a layout
+group a `preset` key, for a quiet `minimal` bar with its right group in
+`powerline`:
+
+```lua
+mosaic.setup {
+  preset = "minimal",
+  layout = {
+    left = { "workspace" },
+    right = { "cpu", "ram", { "cwd", "hostname", "clock", "battery", preset = "powerline" } },
+  },
+}
+```
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/showcase/light/mix-group.png">
+  <img src="assets/showcase/dark/mix-group.png" alt="A minimal bar whose right group is drawn by powerline" width="1400">
+</picture>
+
+Or pick out single modules with `options[name].preset`, here two `bubbles`
+pills on a `pure` bar:
+
+```lua
+mosaic.setup {
+  preset = "pure",
+  layout = { left = { "workspace" }, right = { "cwd", "cpu", "ram", "clock", "battery" } },
+  options = { workspace = { preset = "bubbles" }, clock = { preset = "bubbles" } },
+}
+```
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/showcase/light/mix-module.png">
+  <img src="assets/showcase/dark/mix-module.png" alt="A pure bar with the workspace and the clock as bubbles pills" width="1400">
+</picture>
+
+Only the modules' look changes; tabs and the layout stay the top-level
+preset's. See [mixing presets](../docs/configuration.md#mixing-presets).
 
 ## Tabs and notices
 
