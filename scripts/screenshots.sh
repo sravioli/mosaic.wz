@@ -35,7 +35,7 @@ for tool in wezterm spectacle; do
   command -v "$tool" >/dev/null || { echo "missing: $tool" >&2; exit 1; }
 done
 
-scenes=(programs rules icons badges progress notice)
+scenes=(programs rules icons badges progress notice mix-group mix-module)
 if [ "${1-}" = --showcase ]; then
   presets=("${scenes[@]}")
 elif [ $# -gt 0 ]; then

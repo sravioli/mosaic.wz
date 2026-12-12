@@ -138,6 +138,24 @@ local scenes = {
       { title = "shell" },
     },
   },
+  -- Mixing presets: a quiet bar with one group in powerline.
+  ["mix-group"] = {
+    opts = { preset = "minimal" },
+    layout = {
+      left = { "workspace" },
+      right = { "cpu", "ram", { "cwd", "hostname", "clock", "battery", preset = "powerline" } },
+    },
+    tabs = { { title = "mosaic" }, { title = "notes" }, { title = "build" } },
+  },
+  -- Mixing presets: pure, with two modules picked out as bubbles.
+  ["mix-module"] = {
+    opts = {
+      preset = "pure",
+      options = { workspace = { preset = "bubbles" }, clock = { preset = "bubbles" } },
+    },
+    layout = { left = { "workspace" }, right = { "cwd", "cpu", "ram", "clock", "battery" } },
+    tabs = { { title = "mosaic" }, { title = "notes" }, { title = "build" } },
+  },
   -- A plugin's progress in the notice slot, sent the way jetpack.wz sends it,
   -- in the centre of the bar.
   notice = {
