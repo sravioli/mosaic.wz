@@ -276,12 +276,13 @@ function M.setup(opts)
   }
 
   -- `tabs = false` leaves tab formatting to the user; otherwise user fields
-  -- override the preset's.
+  -- override the preset's (minimal's without a preset, so the tab widths
+  -- reach the budget instead of its estimate).
   if raw.tabs == false then
     live.tabs = false
   else
     local tabs = {}
-    for k, v in pairs(preset.tabs or {}) do
+    for k, v in pairs(preset.tabs or require("mosaic.presets.minimal").tabs) do
       tabs[k] = v
     end
     for k, v in pairs(raw.tabs or {}) do

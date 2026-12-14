@@ -189,9 +189,13 @@ describe("tabs", function()
     end
   end)
 
-  it("defers to wezterm without a format", function()
-    local _, bare = fresh {}
-    assert.is_nil(render(bare, tabs.list[1]))
+  it("draws minimal's tabs without a preset, so the budget gets real widths", function()
+    local mosaic, bare = fresh {}
+    local s = tabs.list[1]
+    local out = render(bare, s)
+    assert.is_string(out)
+    assert.is_true(mosaic.budget._has_real_data)
+    assert.equal(wezterm.column_width(plain(out)), mosaic.budget._widths[s.tab.tab_index])
   end)
 
   it("does not register format-tab-title with tabs = false", function()
