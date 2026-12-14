@@ -127,6 +127,20 @@ describe("hardening", function()
     assert.equals(1, calls)
   end)
 
+  it("reads config.colors when no colour scheme is set", function()
+    local mosaic = fresh {}
+    local color = wezterm.color
+    local real = color.get_default_colors
+    color.get_default_colors = function()
+      return { foreground = "#ffffff", ansi = { "#000000" }, tab_bar = { background = "#333333" } }
+    end
+    local theme = mosaic.palette.scheme({ colors = { tab_bar = { background = "#101010" } } }, nil)
+    color.get_default_colors = real
+    assert.equals("#101010", theme.tab_bar.background)
+    assert.equals("#ffffff", theme.foreground)
+    assert.equals("#000000", theme.ansi[1])
+  end)
+
   it("falls back to balanced for plain modules whose real search is too big", function()
     local mosaic = fresh { preset = "minimal", fit = "exhaustive" }
     local names = {}

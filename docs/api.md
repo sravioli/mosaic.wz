@@ -767,11 +767,12 @@ mosaic.palette.scheme(cfg?: table, name?: string) -> table|nil
 ```
 
 The colour scheme called `name`: the config's own, else WezTerm's built-in
-one, else (no or unknown name) WezTerm's default colours.
+one, else (no or unknown name) WezTerm's default colours with the config's
+`colors` merged over them.
 
 **Parameters:**
 
-- `cfg` (`table`, optional): config (for `color_schemes`)
+- `cfg` (`table`, optional): config (for `color_schemes` and `colors`)
 - `name` (`string`, optional)
 
 _Returns:_

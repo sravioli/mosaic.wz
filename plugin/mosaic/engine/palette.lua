@@ -239,8 +239,9 @@ local function builtins()
 end
 
 ---The colour scheme called `name`: the config's own, else WezTerm's built-in
----one, else (no or unknown name) WezTerm's default colours.
----@param  cfg  table|nil config (for `color_schemes`)
+---one, else (no or unknown name) WezTerm's default colours with the config's
+---`colors` merged over them.
+---@param  cfg  table|nil config (for `color_schemes` and `colors`)
 ---@param  name string|nil
 ---@return table|nil
 function M.scheme(cfg, name)
@@ -253,7 +254,12 @@ function M.scheme(cfg, name)
     return found
   end
   local ok, colors = pcall(wezterm.color.get_default_colors)
-  return ok and colors or nil
+  colors = ok and colors or nil
+  -- Without a scheme WezTerm draws `config.colors` over its defaults.
+  if cfg and type(cfg.colors) == "table" then
+    return require("mosaic.engine.render.resolve").merge(colors or {}, cfg.colors)
+  end
+  return colors
 end
 
 local _composite = {}
