@@ -213,6 +213,29 @@ describe("mosaic.engine.system", function()
       end
     end)
 
+    it("runs no process for a second window sampling in the same second", function()
+      system.now = function()
+        return 100
+      end
+      wezterm._child = function(argv)
+        local name = argv[1]:match "[^/\\]+$"
+        if name == "sysctl" then
+          return true, argv[3] == "hw.ncpu" and "8\n" or "1638400000\n", ""
+        elseif name == "ps" then
+          return true, "%CPU\n 200.0\n 200.0\n", ""
+        elseif name == "vm_stat" then
+          return true, VM_STAT, ""
+        end
+        return true, NETSTAT, ""
+      end
+      local cpu, ram, down = system.cpu(), system.ram(), system.network()
+      local spawned = #wezterm._child_calls
+      assert.near(cpu, system.cpu(), 1e-9) -- window B
+      assert.near(ram, system.ram(), 1e-9)
+      assert.equal(down, system.network())
+      assert.equal(spawned, #wezterm._child_calls)
+    end)
+
     it("returns nil when a command fails", function()
       assert.is_nil(system.cpu())
       assert.is_nil(system.ram())

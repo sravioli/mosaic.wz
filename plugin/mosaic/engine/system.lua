@@ -227,21 +227,32 @@ function M.supported()
   return M.os ~= "windows"
 end
 
+---The reading another window took this second, checked before sampling so
+---each window does not run its own process.
+---@param  s   table state record
+---@param  now number
+---@return any|nil
+local function recent(s, now)
+  if s.t and now <= s.t then
+    return s.value
+  end
+  return nil
+end
+
 ---CPU utilisation in [0, 1]. The first Linux sample has no delta: nil.
 ---@return number|nil
 function M.cpu()
+  local s, now = state "cpu", M.now()
+  local cached = recent(s, now)
+  if cached then
+    return cached
+  end
   if M.os == "linux" then
     local busy, total = M.parse_proc_stat(M.read_file "/proc/stat")
     if not busy then
       return nil
     end
-    local s, now = state "cpu", M.now()
     local pb, pt = s.busy, s.total
-    -- Another window sampled this second: its reading, not a delta over a
-    -- few ticks.
-    if s.t and now <= s.t and s.value then
-      return s.value
-    end
     s.busy, s.total, s.t = busy, total, now
     if not pb or total <= pt then
       return nil
@@ -249,7 +260,6 @@ function M.cpu()
     s.value = (busy - pb) / (total - pt)
     return s.value
   elseif M.os == "macos" then
-    local s = state "cpu"
     if not s.ncpu then
       s.ncpu = tonumber((M.run { "sysctl", "-n", "hw.ncpu" } or ""):match "%d+")
     end
@@ -257,7 +267,8 @@ function M.cpu()
     if not sum or not s.ncpu then
       return nil
     end
-    return math.min(1, sum / 100 / s.ncpu)
+    s.value, s.t = math.min(1, sum / 100 / s.ncpu), now
+    return s.value
   end
   return nil
 end
@@ -268,11 +279,16 @@ function M.ram()
   if M.os == "linux" then
     return M.parse_meminfo(M.read_file "/proc/meminfo")
   elseif M.os == "macos" then
-    local s = state "ram"
+    local s, now = state "ram", M.now()
+    local cached = recent(s, now)
+    if cached then
+      return cached
+    end
     if not s.memsize then
       s.memsize = tonumber((M.run { "sysctl", "-n", "hw.memsize" } or ""):match "%d+")
     end
-    return M.parse_vm_stat(M.run { "vm_stat" }, s.memsize)
+    s.value, s.t = M.parse_vm_stat(M.run { "vm_stat" }, s.memsize), now
+    return s.value
   end
   return nil
 end
@@ -280,6 +296,12 @@ end
 ---Network throughput in bytes/second since the previous call.
 ---@return number|nil down, number|nil up
 function M.network()
+  local s, now = state "net", M.now()
+  -- Another window sampled this second: its rates (nil on the very first
+  -- sample), not a zero-length delta and not another process.
+  if s.t and now <= s.t then
+    return s.down, s.up
+  end
   local rx, tx
   if M.os == "linux" then
     rx, tx = M.parse_net_dev(M.read_file "/proc/net/dev", M.is_virtual)
@@ -289,12 +311,7 @@ function M.network()
   if not rx then
     return nil
   end
-  local s, now = state "net", M.now()
   local prx, ptx, pt = s.rx, s.tx, s.t
-  -- Another window sampled this second: its rates, not a zero-length delta.
-  if pt and now <= pt and s.down then
-    return s.down, s.up
-  end
   s.rx, s.tx, s.t = rx, tx, now
   if not prx or now <= pt or rx < prx or tx < ptx then
     return nil
