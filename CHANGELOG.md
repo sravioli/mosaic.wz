@@ -2,6 +2,40 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.1.0](https://github.com/sravioli/mosaic.wz/compare/30d7567978381dc1eb806f4aa9b9f70936196327..1.1.0) - 2026-12-14
+#### Features
+- (**config**) set a preset per module or group - ([7471067](https://github.com/sravioli/mosaic.wz/commit/7471067cc9efec97740d946a46daf33564b089ac)) - sravioli
+- (**presets**) add tmux and split - ([b4b3376](https://github.com/sravioli/mosaic.wz/commit/b4b3376c6decad2927523571cc51f0b9ae02d1d2)) - sravioli
+- (**presets**) add rainbow, airline and classic - ([c24ea99](https://github.com/sravioli/mosaic.wz/commit/c24ea996bd42da54f3d108732c3f56a359c74c62)) - sravioli
+- (**tabs**) colour single tab components - ([634aa2b](https://github.com/sravioli/mosaic.wz/commit/634aa2b92de9a8187883adbf7f5ebc6802305ea1)) - sravioli
+#### Bug Fixes
+- (**badges**) count tabs behind a neutral glyph - ([7504009](https://github.com/sravioli/mosaic.wz/commit/7504009c979dc641c148e405933913968e2b50dc)) - sravioli
+- (**git**) hide on remote cwds and stop walking the tree on every redraw - ([99fb14f](https://github.com/sravioli/mosaic.wz/commit/99fb14f554989f5905ab95657eb62b9a807c12a9)) - sravioli
+- (**kube**) do not assign to the loop variable - ([35b35ed](https://github.com/sravioli/mosaic.wz/commit/35b35ed16426c47ffe50130fbbca7399ae294d8a)) - sravioli
+- (**media**) compile the macOS AppleScript for a variable player - ([7c9f837](https://github.com/sravioli/mosaic.wz/commit/7c9f837ab29d9c0d12dfa21a81fb19aaa75eaef1)) - sravioli
+- (**notice**) keep function accents out of wezterm.GLOBAL - ([1fa2cb0](https://github.com/sravioli/mosaic.wz/commit/1fa2cb0041696f46216f537bf3ce268678b0f3c0)) - sravioli
+- (**palette**) merge config.colors without a colour scheme - ([74c2abe](https://github.com/sravioli/mosaic.wz/commit/74c2abe3d2b8c31b5e832da0ff7fe4f12111b85c)) - sravioli
+- (**palette**) honour a preset's unseen = false - ([c57f5a4](https://github.com/sravioli/mosaic.wz/commit/c57f5a42245203a7d4c31185467c4e154457d368)) - sravioli
+- (**powerline**) pad text-last right segments - ([607a41b](https://github.com/sravioli/mosaic.wz/commit/607a41b717c9540745e8c94d57f67d742fad79a8)) - sravioli
+- (**render**) keep balanced fits in width and draw nil values as nothing - ([86cc7b8](https://github.com/sravioli/mosaic.wz/commit/86cc7b8ab25aa3f959c0b22330c9d9edbd9c5875)) - sravioli
+- (**renderer**) make leader_inactive true while the leader is up - ([0017c07](https://github.com/sravioli/mosaic.wz/commit/0017c072523fc275024796cd3bfd628410e80575)) - sravioli
+- (**tabs**) draw minimal's tabs when no preset is set - ([d7b24c8](https://github.com/sravioli/mosaic.wz/commit/d7b24c8598c23969c24346240c2ba631476ee16e)) - sravioli
+#### Performance Improvements
+- (**badges**) count at most once a second - ([cc75de1](https://github.com/sravioli/mosaic.wz/commit/cc75de1506320ed8a979ab4a0fd23ae2e7f3a83d)) - sravioli
+- (**system**) reuse another window's reading before sampling - ([7ca8c9a](https://github.com/sravioli/mosaic.wz/commit/7ca8c9ae7018b5c8aa474092db79fb5aadfa01aa)) - sravioli
+#### Documentation
+- show preset mixing in the readme - ([3da406c](https://github.com/sravioli/mosaic.wz/commit/3da406c2b2e55b73e5a3e89369fc7bbd23be227e)) - sravioli
+- document new presets, mixing and tab colours - ([7f08ef7](https://github.com/sravioli/mosaic.wz/commit/7f08ef7ea200a7546117ae374aeec20b02cf0860)) - sravioli
+- add new preset and showcase screenshots - ([9aedde5](https://github.com/sravioli/mosaic.wz/commit/9aedde5f87e2dc29c0f0499543538d1cfdce4b17)) - sravioli
+#### Tests
+- cover new presets, mixing and tab colours - ([3ecda24](https://github.com/sravioli/mosaic.wz/commit/3ecda24e5bd28d6ccd3599e5dad5b83efb609a3d)) - sravioli
+#### Continuous Integration
+- test against the current warp - ([0260af7](https://github.com/sravioli/mosaic.wz/commit/0260af78dd3672c491bbd74b3822d806cbda3c01)) - sravioli
+- pin release actions to commit SHAs - ([388ec9d](https://github.com/sravioli/mosaic.wz/commit/388ec9df1eeebd82ed9051cc1cf2a6cbeca7053b)) - sravioli
+- install selene from its release binary - ([30d7567](https://github.com/sravioli/mosaic.wz/commit/30d7567978381dc1eb806f4aa9b9f70936196327)) - sravioli
+
+- - -
+
 ## [1.0.1](https://github.com/sravioli/mosaic.wz/compare/ad731f221eb0de1605c5c57ee870211b111db60b..1.0.1) - 2026-11-22
 #### Bug Fixes
 - (**conditions**) compare is_default_workspace with the configured default - ([81313db](https://github.com/sravioli/mosaic.wz/commit/81313db5536d4f44c79fcd7f7c887e583bb8d463)) - sravioli
