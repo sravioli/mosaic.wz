@@ -218,11 +218,25 @@ describe("tabs.badges", function()
         end,
       }
     end
+    local real_time, now = os.time, os.time()
+    os.time = function()
+      return now
+    end
     mosaic.refresh(window, active)
     local text = window._right:gsub("\27%b{}", "")
     -- A neutral count: not the first badge's icon or colour.
     assert.is_true(has(text, " 1"), text)
     assert.is_false(has(text, "W"), text)
     assert.is_false(has(window._right, "#ff0000"), window._right)
+    -- A second frame in the same second reuses the count: no tab walk.
+    local walks = 0
+    local mux = window:mux_window()
+    function window:mux_window()
+      walks = walks + 1
+      return mux
+    end
+    mosaic.refresh(window, active)
+    os.time = real_time
+    assert.equal(1, walks) -- the bar's own tab count; badges skipped its walk
   end)
 end)
