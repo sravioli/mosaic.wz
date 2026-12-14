@@ -15,6 +15,9 @@ local function key(id)
   return "__mosaic:notice:" .. tostring(id)
 end
 
+-- Function accents by window id: `wezterm.GLOBAL` cannot hold a function.
+local accents = {}
+
 ---Show `text` in the window's `notice` slot for `opts.seconds` (default 3).
 ---@param window table
 ---@param text   string
@@ -35,10 +38,15 @@ function M.notify(window, text, opts)
   end
   opts = type(opts) == "table" and opts or {}
   local seconds = tonumber(opts.seconds) or 3
-  require("mosaic.engine.store").set(key(window:window_id()), {
-    text = tostring(text),
-    icon = opts.icon,
-    accent = opts.accent,
+  local id = window:window_id()
+  local fn = type(opts.accent) == "function"
+  accents[id] = fn and opts.accent or nil
+  local paths = require "mosaic.engine.paths"
+  require("mosaic.engine.store").set(key(id), {
+    -- Messages may carry program text: no escape sequences into the bar.
+    text = paths.clean(text),
+    icon = type(opts.icon) == "string" and paths.clean(opts.icon) or opts.icon,
+    accent = not fn and opts.accent or nil,
     expires = os.time() + seconds,
   })
   local status = require "mosaic.engine.status"
@@ -57,6 +65,7 @@ end
 ---Drop a closed window's message.
 ---@param id integer window id
 function M.forget(id)
+  accents[id] = nil
   require("mosaic.engine.store").set(key(id), nil)
 end
 
@@ -69,6 +78,9 @@ function M.current(window)
     and require("mosaic.engine.store").get(key(id), { "text", "icon", "accent", "expires" })
   if not saved or os.time() >= (saved.expires or 0) then
     return nil
+  end
+  if saved.accent == nil then
+    saved.accent = accents[id]
   end
   return saved
 end

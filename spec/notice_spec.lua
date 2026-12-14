@@ -47,6 +47,24 @@ describe("notice", function()
     assert.is_falsy(right(window):find("session saved", 1, true), right(window))
   end)
 
+  it("keeps a function accent out of wezterm.GLOBAL and strips control characters", function()
+    local mosaic = fresh { preset = "minimal", layout = { right = { "notice" } } }
+    local window, pane = scenarios.build(scenarios.list[16])
+    function window:active_pane()
+      return pane
+    end
+    local accent = function(theme)
+      return theme.ansi[2]
+    end
+    mosaic.notify(window, "saved\27[31m red", { accent = accent })
+    local stored = wezterm.GLOBAL["__mosaic:notice:" .. window:window_id()]
+    assert.is_nil(stored.accent)
+    assert.equal("saved[31m red", stored.text)
+    local msg = require("mosaic.engine.notice").current(window)
+    assert.equal(accent, msg.accent)
+    assert.is_truthy(right(window):find("saved[31m red", 1, true), right(window))
+  end)
+
   it("is in every preset's layout and hidden without a message", function()
     for _, preset in ipairs {
       "powerline",
