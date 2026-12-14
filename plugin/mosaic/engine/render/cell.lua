@@ -172,6 +172,12 @@ end
 -- Flexible cell rendering
 -- ---------------------------------------------------------------------------
 
+---Degradation mode for cell rendering when the full cell does not fit.
+---
+---  * `"full"` - icon + text, no truncation.
+---  * `"trim"` - icon + truncated text.
+---  * `"text"` - text only, no icon.
+---  * `"icon"` - icon only, no text.
 ---@alias CellRenderMode "full"|"trim"|"text"|"icon"
 local RENDER_MODES = { "full", "trim", "text", "icon" }
 

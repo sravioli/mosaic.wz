@@ -156,7 +156,7 @@ to every window.
 
 There is no mosaic entry in the
 [wezterm-types collection](https://github.com/DrKJeff16/wezterm-types).
-Add this checkout's `plugin` and `.meta` directories to your
+Add this checkout's `plugin` directory to your
 [LuaLS library settings](https://luals.github.io/wiki/settings/#workspacelibrary)
 to use the source annotations:
 

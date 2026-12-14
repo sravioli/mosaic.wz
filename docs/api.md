@@ -10,6 +10,8 @@ source annotations and generate this file again.
 - [mosaic.budget](#mosaicbudget)
 - [mosaic.cond](#mosaiccond)
 - [mosaic.palette](#mosaicpalette)
+- [Mosaic.Options.Tabs](#mosaicoptionstabs)
+- [Mosaic.TabContext](#mosaictabcontext)
 - [Types](#types)
 
 ## mosaic
@@ -42,7 +44,7 @@ through untouched.
 
 **Parameters:**
 
-- `module` (`function|Mosaic.Module`)
+- `module` (`function|Mosaic.Module`): configuration for one status bar module.
 - `patch` (`function|table`)
 
 _Returns:_
@@ -414,6 +416,102 @@ _Returns:_
 
 [Back to top](#mosaicwz-api-reference)
 
+### mosaic.cond.always
+
+```lua
+mosaic.cond.always(window: table, pane: table) -> boolean
+```
+
+Always returns true.
+
+### mosaic.cond.never
+
+```lua
+mosaic.cond.never(window: table, pane: table) -> boolean
+```
+
+Always returns false.
+
+### mosaic.cond.all
+
+```lua
+mosaic.cond.all(...Mosaic.Conditions.Predicate) -> Mosaic.Conditions.Predicate
+```
+
+Combine conditions with logical AND.
+
+### mosaic.cond.any
+
+```lua
+mosaic.cond.any(...Mosaic.Conditions.Predicate) -> Mosaic.Conditions.Predicate
+```
+
+Combine conditions with logical OR.
+
+### mosaic.cond.not_
+
+```lua
+mosaic.cond.not_(condition: Mosaic.Conditions.Predicate) -> Mosaic.Conditions.Predicate
+```
+
+Invert a condition.
+
+### mosaic.cond.mode_active
+
+```lua
+mosaic.cond.mode_active(window: table, pane: table) -> boolean
+```
+
+True if a key table is active.
+
+### mosaic.cond.mode_inactive
+
+```lua
+mosaic.cond.mode_inactive(window: table, pane: table) -> boolean
+```
+
+True if no key table is active.
+
+### mosaic.cond.has_workspace
+
+```lua
+mosaic.cond.has_workspace(window: table, pane: table) -> boolean
+```
+
+True if workspace name is non-empty.
+
+### mosaic.cond.is_default_workspace
+
+```lua
+mosaic.cond.is_default_workspace(window: table, pane: table) -> boolean
+```
+
+True if workspace name is empty.
+
+### mosaic.cond.leader_active
+
+```lua
+mosaic.cond.leader_active(window: table, pane: table) -> boolean
+```
+
+True if leader key is active.
+
+### mosaic.cond.leader_inactive
+
+```lua
+mosaic.cond.leader_inactive(window: table, pane: table) -> boolean
+```
+
+True if leader key is inactive.
+
+### mosaic.cond.predicate
+
+```lua
+mosaic.cond.predicate(cond: any, window: table, pane: table) -> any
+```
+
+Evaluate a function condition or return the value directly.
+
 ### mosaic.cond.key_table
 
 ```lua
@@ -431,112 +529,6 @@ _Returns:_
 
 - `#1` (`string`, optional)
 
-### mosaic.cond.always
-
-```lua
-mosaic.cond.always() -> boolean
-```
-
-Return true unconditionally.
-
-_Returns:_
-
-- `#1` (`boolean`)
-
-### mosaic.cond.never
-
-```lua
-mosaic.cond.never() -> boolean
-```
-
-Return false unconditionally.
-
-_Returns:_
-
-- `#1` (`boolean`)
-
-### mosaic.cond.all
-
-```lua
-mosaic.cond.all(...: fun(window: table, pane: table):boolean) -> logic_gate: fun(window: table, pane: table):boolean
-```
-
-Combine conditions with logical AND.
-
-**Parameters:**
-
-- `...` (`fun(window: table, pane: table):boolean`): list of condition functions.
-
-_Returns:_
-
-- `logic_gate` (`fun(window: table, pane: table):boolean`): function returning true if all conditions pass.
-
-### mosaic.cond.any
-
-```lua
-mosaic.cond.any(...: fun(window: table, pane: table):boolean) -> logic_gate: fun(window: table, pane: table):boolean
-```
-
-Combine conditions with logical OR.
-
-**Parameters:**
-
-- `...` (`fun(window: table, pane: table):boolean`): list of condition functions.
-
-_Returns:_
-
-- `logic_gate` (`fun(window: table, pane: table):boolean`): function returning true if any condition passes.
-
-### mosaic.cond.not_
-
-```lua
-mosaic.cond.not_(condition: fun(window: table, pane: table):boolean) -> logic_gate: fun(window: table, pane: table):boolean
-```
-
-Invert a condition result.
-
-**Parameters:**
-
-- `condition` (`fun(window: table, pane: table):boolean`): condition to invert.
-
-_Returns:_
-
-- `logic_gate` (`fun(window: table, pane: table):boolean`): function returning the inverse result.
-
-### mosaic.cond.mode_active
-
-```lua
-mosaic.cond.mode_active(window: table, _: any) -> active: boolean
-```
-
-Check whether any key table is active.
-
-**Parameters:**
-
-- `window` (`table`): WezTerm window object.
-- `_` (`any`): unused pane parameter.
-
-_Returns:_
-
-- `active` (`boolean`): true if a key table is active.
-
-### mosaic.cond.mode_inactive
-
-```lua
-mosaic.cond.mode_inactive(window: table, _: any) -> inactive: boolean
-```
-
-Check whether no key table is active.
-
-**Parameters:**
-
-- `window` (`table`): WezTerm window object.
-- `_` (`any`): unused pane parameter.
-
-_Returns:_
-
-- `inactive` (`boolean`): true if no key table is active.
-
 ### mosaic.cond.hints_inactive
 
 ```lua
@@ -553,92 +545,6 @@ Check whether no key hints are showing: no key table and no leader.
 _Returns:_
 
 - `idle` (`boolean`): true when neither a key table nor the leader is active.
-
-### mosaic.cond.has_workspace
-
-```lua
-mosaic.cond.has_workspace(window: table, _: any) -> active: boolean
-```
-
-Check whether the active workspace name is not empty.
-
-**Parameters:**
-
-- `window` (`table`): WezTerm window object.
-- `_` (`any`): unused pane parameter.
-
-_Returns:_
-
-- `active` (`boolean`): true if a workspace is active.
-
-### mosaic.cond.is_default_workspace
-
-```lua
-mosaic.cond.is_default_workspace(window: table, _: any) -> default: boolean
-```
-
-Check whether the active workspace is the default one.
-
-**Parameters:**
-
-- `window` (`table`): WezTerm window object.
-- `_` (`any`): unused pane parameter.
-
-_Returns:_
-
-- `default` (`boolean`): true if the default workspace is active.
-
-### mosaic.cond.leader_active
-
-```lua
-mosaic.cond.leader_active(window: table, _: any) -> active: boolean
-```
-
-Check whether the leader key is active.
-
-**Parameters:**
-
-- `window` (`table`): WezTerm window object.
-- `_` (`any`): unused pane parameter.
-
-_Returns:_
-
-- `active` (`boolean`): true if leader is active.
-
-### mosaic.cond.leader_inactive
-
-```lua
-mosaic.cond.leader_inactive(window: table, _: any) -> inactive: boolean
-```
-
-Check whether the leader key is inactive.
-
-**Parameters:**
-
-- `window` (`table`): WezTerm window object.
-- `_` (`any`): unused pane parameter.
-
-_Returns:_
-
-- `inactive` (`boolean`): true if leader is inactive.
-
-### mosaic.cond.predicate
-
-```lua
-mosaic.cond.predicate(cond: any, window: table, pane: table) -> result: any
-```
-
-Evaluate a function condition, or return a static value as-is.
-
-**Parameters:**
-
-- `cond` (`any`): function to evaluate or static boolean value.
-- `window` (`table`): WezTerm window object.
-- `pane` (`table`): WezTerm pane object.
-
-_Returns:_
-
-- `result` (`any`): result of function evaluation or raw value.
 
 ## mosaic.palette
 
@@ -833,9 +739,85 @@ _Returns:_
 
 - `#1` (`fun(theme: table):table`)
 
+## Mosaic.Options.Tabs
+
+[Back to top](#mosaicwz-api-reference)
+
+Values:
+
+- `Mosaic.Options.Tabs.title` (`(fun(tab: table, max_cells: integer):string)?`): title text; the preset draws the rest.
+- `Mosaic.Options.Tabs.style` (`(Mosaic.Options.Tabs.Style)?`): look of the presets' tabs and new-tab button.
+- `Mosaic.Options.Tabs.content` (`((string|table|fun(tab: table, ctx: Mosaic.TabContext):string?)[]|{ active: table, inactive: table })?`): tab text from components.
+- `Mosaic.Options.Tabs.rules` (`Mosaic.Options.Tabs.Rule[]?`): per-tab style and icon, in order.
+- `Mosaic.Options.Tabs.badges` (`(Mosaic.Options.Tabs.Badges|true)?`): badges for tabs that need you.
+
+### Mosaic.Options.Tabs.format
+
+```lua
+Mosaic.Options.Tabs.format(ctx: Mosaic.TabContext) -> table[]?
+```
+
+Whole cell as `{ bg, fg, text, attributes }` segments.
+
+### Mosaic.Options.Tabs.new_tab
+
+```lua
+Mosaic.Options.Tabs.new_tab(ctx: { theme: table, config: table, hover: boolean, state: string, style: table }) -> table[]?
+```
+
+New-tab button as segments.
+
+## Mosaic.TabContext
+
+[Back to top](#mosaicwz-api-reference)
+
+### Mosaic.TabContext.title
+
+```lua
+Mosaic.TabContext.title(max_cells: integer) -> string
+```
+
+**Parameters:**
+
+- `max_cells` (`integer`)
+
+_Returns:_
+
+- `#1` (`string`)
+
 ## Types
 
 [Back to top](#mosaicwz-api-reference)
+
+### Mosaic.Color
+
+```lua
+---@alias Mosaic.Color string|integer|fun(theme: table):string
+```
+
+### Mosaic.Conditions.Combinator
+
+```lua
+---@alias Mosaic.Conditions.Combinator fun(...fun(window: table, pane: table):boolean):fun(window: table, pane: table):boolean
+```
+
+### Mosaic.Conditions.Evaluator
+
+```lua
+---@alias Mosaic.Conditions.Evaluator fun(cond: any, window: table, pane: table):any
+```
+
+### Mosaic.Conditions.Negator
+
+```lua
+---@alias Mosaic.Conditions.Negator fun(condition: fun(window: table, pane: table):boolean):fun(window: table, pane: table):boolean
+```
+
+### Mosaic.Conditions.Predicate
+
+```lua
+---@alias Mosaic.Conditions.Predicate fun(window: table, pane: table):boolean
+```
 
 ### Mosaic.Gradient
 
@@ -846,9 +828,232 @@ Fields:
 - `base` (`string|integer`, optional): colour it starts from (default `ansi[5]`)
 - `stops` (`number[]`, optional): lighten (+) / darken (-) offsets
 
+### Mosaic.Module
+
+Configuration for one status bar module.
+
+Fields:
+
+- `enabled` (`boolean`, optional): enable this module.
+- `accent` (`string|integer`, optional): colour hint for the preset (ignored with `style`).
+- `tint` (`Mosaic.Color`, optional): state colour: wins over `style.colors`, `accent` and position colours.
+- `cond` (`boolean|Mosaic.Module.ConditionChecker`, optional): whether the module is visible.
+- `icon` (`Mosaic.Module.Icon`, optional): icon displayed next to the text.
+- `text` (`Mosaic.Module.Text`, optional): text displayed next to the icon.
+- `sep` (`Mosaic.Module.Sep`, optional): separator displayed with the module.
+- `style` (`Mosaic.Module.Styler`, optional): module style.
+- `layout` (`Mosaic.Module.Layout`, optional): static or dynamic layout of the module.
+- `can_hide` (`boolean`, optional): whether the module may be hidden.
+- `priority` (`number`, optional): group fitting: higher keeps extra width first and is hidden last (default 0; ties follow layout order).
+- `min_text` (`integer`, optional): group fitting: minimum text columns for a trimmed form to be used (default 5).
+- `padding` (`number|{ left: number, right: number }`, optional): component padding.
+
+### Mosaic.Module.ConditionChecker
+
+```lua
+---@alias Mosaic.Module.ConditionChecker fun(window: Window, pane: Pane):boolean
+```
+
+### Mosaic.Module.Icon
+
+Fields:
+
+- `enabled` (`boolean`, optional): whether the component is enabled.
+- `value` (`string|Mosaic.Module.ValueProvider`, optional): component string value to display.
+- `padding` (`number|{ left: number, right: number }`, optional): component padding.
+- `style` (`Mosaic.Module.Styler`, optional): component style.
+- `position` (`"left"|"right"`, optional): icon position relative to the text.
+
+### Mosaic.Module.Layout
+
+```lua
+---@alias Mosaic.Module.Layout string|table|Ribbon|fun(ctx: { layout: Ribbon.Api, theme: table, warp: Warp.Api, window: Window, pane: Pane }):string|table|Ribbon
+```
+
+### Mosaic.Module.Sep
+
+Fields:
+
+- `enabled` (`boolean`, optional): whether the component is enabled.
+- `padding` (`number|{ left: number, right: number }`, optional): component padding.
+- `style` (`Mosaic.Module.Styler`, optional): component style.
+- `invert_bg_fg` (`boolean`, optional): invert the global background and foreground for separators.
+- `value` (`Mosaic.Module.Sep.Value`, optional)
+
+### Mosaic.Module.Sep.Value
+
+```lua
+---@alias Mosaic.Module.Sep.Value string|fun(window: Window, pane: Pane):string|{ left: string, right: string }|{ left: string, right: string }
+```
+
+### Mosaic.Module.Styler
+
+```lua
+---@alias Mosaic.Module.Styler fun(theme: table, parent_style?: { bg: string, fg: string, attributes: string|string[] }):{ bg: string, fg: string, attributes: string|string[] }|{ bg: string, fg: string, attributes: string|string[] }
+```
+
+### Mosaic.Module.Text
+
+Fields:
+
+- `enabled` (`boolean`, optional): whether the component is enabled.
+- `value` (`string|Mosaic.Module.ValueProvider`, optional): component string value to display.
+- `padding` (`number|{ left: number, right: number }`, optional): component padding.
+- `style` (`Mosaic.Module.Styler`, optional): component style.
+- `variants` (`(string|Mosaic.Module.ValueProvider)[]`, optional): group fitting: shorter alternatives to `value`, longest first.
+- `trim` (`boolean`, optional): group fitting: allow truncating the text with an ellipsis (default true).
+
+### Mosaic.Module.ValueProvider
+
+```lua
+---@alias Mosaic.Module.ValueProvider fun(window: Window, pane: Pane):string
+```
+
+### Mosaic.Modules
+
+```lua
+---@alias Mosaic.Modules table<string, string|Mosaic.Module|fun(window: Window, pane: Pane, theme: any, config: any):Mosaic.Module>
+```
+
 ### Mosaic.Options
 
-Live options table. `mosaic.config.setup()` updates it in place.
+Status bar configuration options.
+Covers layout, refresh cadence, and module styling.
+
+Fields:
+
+- `enabled` (`boolean`, optional): enable the status bar.
+- `position` (`"bottom"|"top"`, optional): screen position of status bar.
+- `preset` (`string`, optional): preset supplying the default layout and modules (`powerline`, `minimal`, `bubbles`, `slanted`, `slanted-inverted`, `blocks`, `brackets`, `pure`, `rainbow`, `airline`, `tmux`, `split`, `classic`).
+- `flexible` (`boolean`, optional): allow the status bar to shrink when space is tight.
+- `fit` (`Mosaic.Options.Fit`, optional): strategy used to fit module groups into the available width.
+- `layout` (`Mosaic.Options.Layout|fun(window: Window, pane: Pane):Mosaic.Options.Layout`, optional): structural arrangement of status bar components.
+- `modules` (`Mosaic.Modules`, optional): collection of module-specific configurations.
+- `tabs` (`Mosaic.Options.Tabs|false`, optional): tab styling; `false` leaves `format-tab-title` to you.
+- `options` (`table<string, Mosaic.Options.Module>`, optional): per-module options by name; integrations receive theirs too.
+- `style` (`Mosaic.Options.Style`, optional): colours and separators the preset applies.
+- `decorate` (`fun(spec: Mosaic.Module, ctx: table):Mosaic.Module`, optional): replace the preset's decorator.
+- `scheme` (`string|table`, optional): take the palette from another colour scheme; the bar keeps the active background.
+- `center` (`{ anchor: "free"|"window", overflow: "hide"|"shift", margin: integer }`, optional): where `layout.center` sits.
+
+### Mosaic.Options.Fit
+
+```lua
+---@alias Mosaic.Options.Fit "balanced"|"exhaustive"|"greedy"
+```
+
+### Mosaic.Options.Layout
+
+Layout configuration for status bar sides.
+
+Fields:
+
+- `left` (`Mosaic.Options.Layout.Item[]`, optional): list of module names for left-aligned section.
+- `center` (`Mosaic.Options.Layout.Item[]`, optional): modules drawn in the centre of the bar.
+- `right` (`Mosaic.Options.Layout.Item[]`, optional): list of module names for right-aligned section.
+
+### Mosaic.Options.Layout.Item
+
+```lua
+---@alias Mosaic.Options.Layout.Item string|string[]|{ [integer]: string, preset: string }
+```
+
+### Mosaic.Options.Module
+
+Merged into the module's spec each frame; other keys are read by the module.
+
+Fields:
+
+- `enabled` (`boolean`, optional)
+- `cond` (`boolean|Mosaic.Module.ConditionChecker`, optional)
+- `icon` (`string|Mosaic.Module.Icon|false`, optional)
+- `text` (`string|Mosaic.Module.Text|false`, optional)
+- `accent` (`Mosaic.Color`, optional): `1`-`8` theme.ansi, `9`-`16` theme.brights, "foreground"/"background", a colour, or fun(theme).
+- `padding` (`number|{ left: number, right: number }`, optional)
+- `can_hide` (`boolean`, optional)
+- `priority` (`number`, optional)
+- `min_text` (`integer`, optional)
+- `style` (`Mosaic.Module.Styler`, optional)
+- `sep` (`Mosaic.Module.Sep`, optional)
+- `update` (`number|fun(window: Window, pane: Pane):any|{ interval: number, key: fun(window: Window, pane: Pane):any }`, optional)
+- `fmt` (`fun(text: string, window: Window, pane: Pane):string`, optional): formats the text and every variant.
+- `preset` (`string`, optional): decorate this module with another preset's style.
+- `format` (`string`, optional): clock: strftime format.
+- `variants` (`string[]`, optional): clock: shorter strftime formats, longest first.
+- `git_root` (`boolean`, optional): cwd: `false` shows the directory itself inside a repository.
+- `home` (`string`, optional): cwd/parent: replaces the home directory, e.g. "~".
+- `aliases` (`{ pattern: string, replacement: string }[]`, optional): cwd/parent: path rewrites, applied first.
+- `max_length` (`integer`, optional): cwd/parent/media: cut past this width.
+- `full` (`boolean`, optional): parent: the whole parent path.
+- `icons` (`table|false`, optional): clock: hour glyphs (false: none); process/domain: glyph map.
+- `icon_only` (`boolean`, optional): process: the glyph without the name.
+- `show_local` (`boolean`, optional): domain: show the local domain too.
+- `all` (`boolean`, optional): battery: every battery.
+- `time` (`boolean`, optional): battery: time to empty / full.
+- `levels` (`table<integer, Mosaic.Color>`, optional): battery: state colour at or below a charge.
+- `charging` (`Mosaic.Color`, optional): battery: state colour while charging or full.
+- `error_color` (`Mosaic.Color`, optional): progress: colour of an error state.
+- `modes` (`table<string, { text: string, icon: string|false, color: Mosaic.Color }>`, optional): mode: per key table.
+- `interval` (`number`, optional): git/kube/media: seconds between reads.
+- `detached` (`boolean`, optional): git: false hides a detached HEAD.
+- `path` (`string`, optional): kube: kubeconfig file.
+- `namespace` (`boolean`, optional): kube: false hides the namespace.
+- `players` (`string[]`, optional): media: playerctl players.
+- `paused` (`boolean`, optional): media: show paused tracks too.
+
+### Mosaic.Options.Style
+
+Fields:
+
+- `colors` (`table<string, Mosaic.Color>`, optional): module colour by name.
+- `separators` (`{ left: string, right: string, between: string }`, optional): glyphs before / after a module, and between a group's modules.
+- `raw` (`string[]`, optional): module names drawn plain: colour on the bar background, no separators.
+- `text` (`Mosaic.Color`, optional): text on filled modules (default "background").
+- `dim` (`Mosaic.Color`, optional): muted text and glyphs (default 9).
+- `gradient` (`{ base: Mosaic.Color, stops: number[] }`, optional): powerline's right-side gradient.
+- `by_mode` (`table<string, Mosaic.Options.Style>`, optional): merged in while that key table (or "leader") is active.
+
+### Mosaic.Options.Tabs.Badge
+
+Fields:
+
+- `icon` (`string`, optional)
+- `color` (`Mosaic.Color`, optional): `1`-`8` theme.ansi, `9`-`16` theme.brights, "foreground"/"background", a colour, or fun(theme).
+- `sticky` (`boolean`, optional): shown while set, not only until the tab is focused.
+
+### Mosaic.Options.Tabs.Badges
+
+Fields:
+
+- `var` (`string`, optional): user var holding the state (default "badge").
+- `states` (`table<string, Mosaic.Options.Tabs.Badge>`, optional)
+- `bell` (`boolean|Mosaic.Options.Tabs.Badge`, optional)
+- `output` (`boolean|Mosaic.Options.Tabs.Badge`, optional)
+
+### Mosaic.Options.Tabs.Match
+
+```lua
+---@alias Mosaic.Options.Tabs.Match string|fun(value: string):boolean|{ pattern: string }
+```
+
+### Mosaic.Options.Tabs.Rule
+
+Fields:
+
+- `match` (`{ domain: Mosaic.Options.Tabs.Match, cwd: Mosaic.Options.Tabs.Match, process: Mosaic.Options.Tabs.Match, title: Mosaic.Options.Tabs.Match, user_var: { name: string, value: Mosaic.Options.Tabs.Match } }`)
+- `style` (`Mosaic.Options.Tabs.Style`, optional)
+- `icon` (`string|false`, optional): for the `icon` component.
+
+### Mosaic.Options.Tabs.Style
+
+Fields:
+
+- `colors` (`table<string, Mosaic.Color>`, optional): `active`, `hover`, `inactive`, `text` (and `dim`, `head` where a preset reads them).
+- `index` (`"icon"|"number"|"number0"|fun(tab: table, ctx: Mosaic.TabContext):string|false`, optional)
+- `padding` (`integer|{ left: integer, right: integer }`, optional): columns around the tab text.
+- `unseen` (`string|false`, optional): replaces the index on unseen output.
+- `separators` (`{ left: string, right: string }`, optional): tab edges.
+- `new_tab` (`string`, optional): new-tab button label.
 
 ### Mosaic.TabDefaults
 
