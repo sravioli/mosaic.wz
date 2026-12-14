@@ -32,12 +32,17 @@ local GEN = "__mosaic:media:gen"
 -- starts a new one on its next draw.
 local chain
 
+-- shortcut: untested on a Mac (no macOS in CI); a spec only checks the text.
 local OSASCRIPT = [[
 on track_of(appname)
   if application appname is running then
-    tell application appname
-      return (player state as string) & tab & (artist of current track) & tab & (name of current track)
-    end tell
+    -- A variable target has no dictionary at compile time: borrow Music's
+    -- terms (shipped with macOS; Spotify uses the same ones).
+    using terms from application "Music"
+      tell application appname
+        return (player state as string) & tab & (artist of current track) & tab & (name of current track)
+      end tell
+    end using terms from
   end if
   return ""
 end track_of

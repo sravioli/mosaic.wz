@@ -421,6 +421,26 @@ describe("media", function()
     assert.equal(1, #wezterm._child_calls) -- the old chain stopped, the new one ran
   end)
 
+  -- Text only: this machine has no osascript to compile it.
+  it("asks macOS players through Music's AppleScript terms", function()
+    local _, _, window, pane, mosaic = bar { preset = "minimal", layout = { right = { "media" } } }
+    local system = require "mosaic.engine.system"
+    local real_os = system.os
+    system.os = "macos"
+    wezterm._child = { ok = true, stdout = "playing\tArtist\tSong\n", stderr = "" }
+    wezterm._run_timers()
+    system.os = real_os
+    local argv = wezterm._child_calls[1]
+    assert.equal("osascript", argv[1]:match "[^/]*$")
+    local script = argv[3]
+    assert.is_truthy(script:find('using terms from application "Music"', 1, true), script)
+    local terms = script:find("using terms from", 1, true)
+    assert.is_true(terms < script:find("tell application appname", 1, true), script)
+    assert.is_truthy(script:find("end using terms from", 1, true), script)
+    mosaic.refresh(window, pane)
+    assert.is_true(has(plain(window._right), "Artist - Song"), plain(window._right))
+  end)
+
   it("cuts wide titles by display width", function()
     local _, _, window, pane, mosaic = bar {
       preset = "minimal",
