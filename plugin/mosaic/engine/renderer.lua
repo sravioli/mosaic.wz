@@ -45,7 +45,7 @@ function M.init(config, window, pane, theme, scheme)
   -- below read this instead of calling the window again.
   local ok, mode = pcall(window.active_key_table, window)
   local lok, leader = pcall(window.leader_is_active, window)
-  M.modes = { key_table = ok and mode or nil, leader = lok and leader or nil }
+  M.modes = { key_table = ok and mode or nil, leader = lok and leader == true }
   if style.by_mode then
     local patch = (M.modes.key_table and style.by_mode[M.modes.key_table])
       or (M.modes.leader and style.by_mode.leader)
