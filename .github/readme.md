@@ -31,11 +31,11 @@ bundled Nerd Font Symbols fallback) for the presets' and modules' glyphs.
 mosaic loads its plugin dependencies itself with `wezterm.plugin.require`.
 Local API modules on `package.path` take precedence over the remote ones.
 
-| Plugin                                             | Used for                                        | Loaded                  |
-| -------------------------------------------------- | ----------------------------------------------- | ----------------------- |
-| [warp.wz](https://github.com/sravioli/warp.wz)     | Strings, paths, processes, logs, styled cells   | Always                  |
-| [warden.wz](https://github.com/sravioli/warden.wz) | Option validation                               | Always                  |
-| [sigil.wz](https://github.com/sravioli/sigil.wz)   | Icons of the built-in modules and presets       | When a layout names one |
+| Plugin                                             | Used for                                      | Loaded                  |
+| -------------------------------------------------- | --------------------------------------------- | ----------------------- |
+| [warp.wz](https://github.com/sravioli/warp.wz)     | Strings, paths, processes, logs, styled cells | Always                  |
+| [warden.wz](https://github.com/sravioli/warden.wz) | Option validation                             | Always                  |
+| [sigil.wz](https://github.com/sravioli/sigil.wz)   | Icons of the built-in modules and presets     | When a layout names one |
 
 Some built-in modules read the system. Each program runs only while its
 module is in a layout, and never from the drawing itself:
