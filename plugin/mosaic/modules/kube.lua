@@ -57,7 +57,8 @@ function M.parse(text)
     end
   end
   local in_contexts = false
-  for line in (text .. "\n"):gmatch "([^\r\n]*)\r?\n" do
+  for raw in (text .. "\n"):gmatch "([^\r\n]*)\r?\n" do
+    local line = raw
     -- `- context:` items of a top-level `contexts:` list may sit at column 0.
     local item = in_contexts and line:match "^%s*%-%s"
     if line:match "^%S" and not item then
