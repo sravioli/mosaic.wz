@@ -5,7 +5,7 @@
 ---Group fitting: the greedy, balanced and exhaustive strategies.
 
 -- Live options table. `mosaic.config.setup()` updates it in place.
-local Opts = require("mosaic.engine.config").live ---@class Mosaic.Options
+local Opts = require("mosaic.engine.config").live ---@type Mosaic.Options
 local log = require "mosaic.engine.logger"
 
 local M = require "mosaic.engine.render.state"
