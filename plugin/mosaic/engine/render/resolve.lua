@@ -142,7 +142,8 @@ local function apply_options(spec, names)
   end
   local hit = patched[spec]
   if hit then
-    local same = #hit.opts == #names
+    -- `hit.n`, not `#hit.opts`: names without options leave nil holes.
+    local same = hit.n == #names
     for i, name in ipairs(names) do
       same = same and hit.opts[i] == all[name]
     end
@@ -165,7 +166,7 @@ local function apply_options(spec, names)
       out = with_fmt(out, opts.fmt)
     end
   end
-  patched[spec] = { opts = used, out = out }
+  patched[spec] = { opts = used, n = #names, out = out }
   return out
 end
 

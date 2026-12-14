@@ -357,6 +357,17 @@ local function fit_balanced(entries, avail_cols)
     victim.cur = victim.hidden
     log:debug("[group] hiding %s", victim.name)
   end
+  -- Separator-only hidden forms still take columns: drop them too, in the
+  -- same order, until the group fits (as the greedy fit does).
+  for _, victim in ipairs(hide_order) do
+    if total <= avail_cols then
+      break
+    end
+    if victim.cur.sep_only then
+      total = total - victim.cur.w
+      victim.cur = { fmt = "", w = 0, texty = false, info = 0 }
+    end
+  end
 
   grow_entries(entries, avail_cols - total)
   local used = entries_width(entries)

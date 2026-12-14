@@ -91,7 +91,14 @@ M.resolve_node = function(node)
     return ""
   end
 
-  local value = type(node.value) == "function" and node.value(M.window, M.pane) or node.value
+  local value = node.value
+  if type(value) == "function" then
+    value = value(M.window, M.pane)
+  end
+  -- A function answering nil/false means "nothing", not the function itself.
+  if value == nil or value == false then
+    return ""
+  end
   local typ = type(value)
 
   if typ == "table" then

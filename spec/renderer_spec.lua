@@ -215,6 +215,43 @@ describe("status-bar renderer", function()
     end
   end)
 
+  it("keeps balanced and exhaustive separator-only fallbacks within the available width", function()
+    for _, name in ipairs { "first", "second", "third" } do
+      local m = make_module(name:sub(1, 1):upper(), name, { can_hide = true })
+      m.sep = { enabled = true, value = { left = "<<", right = ">>" } }
+      opts.modules[name] = m
+    end
+
+    for _, fit in ipairs { "balanced", "exhaustive" } do
+      for width = 0, 30 do
+        local result = render({ "first", "second", "third" }, width, fit)
+        assert.is_true(visible_width(result) <= width, fit .. " width " .. width)
+      end
+    end
+  end)
+
+  it("draws nothing for a text or variant function that returns nil", function()
+    local m = make_module("A", "alpha", { variants = { function() end } })
+    m.text.value = function() end
+    opts.modules.first = m
+
+    for _, fit in ipairs { "greedy", "balanced", "exhaustive" } do
+      local result = render({ "first" }, 40, fit)
+      assert.is_nil(result:find("function", 1, true), result)
+      assert.equal("A", result)
+    end
+  end)
+
+  it("merges an alias's options once, not on every frame", function()
+    opts.modules.base = make_module("A", "alpha")
+    opts.modules.short = "base"
+    opts.options = { short = { padding = 2 } } -- none for the target `base`
+    renderer.init(config, window, pane, theme)
+    local first = renderer.resolve_module "short"
+    assert.equal(2, first.padding)
+    assert.is_true(rawequal(first, renderer.resolve_module "short"))
+  end)
+
   it("truncates long Unicode text by display columns", function()
     opts.modules.unicode = make_module("", string.rep("中", 8))
 
