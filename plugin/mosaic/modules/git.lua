@@ -5,6 +5,7 @@
 ---Branch of the repository the pane's directory is in (the short commit when
 ---HEAD is detached). Reads `.git/HEAD` only, no git process, so it never
 ---blocks; re-read when the directory changes and every `interval` seconds.
+---Hidden when the cwd names another host (an ssh session).
 ---Options: `interval` (default 5), `detached = false` (hide detached HEADs).
 
 local icons = require "mosaic.engine.icons"
@@ -76,25 +77,29 @@ function M.branch(dir)
 end
 
 return function(_, pane)
-  local cwd = paths.cwd(pane)
-  if not cwd then
-    return { enabled = false }
-  end
   local opts = config.option "git"
+  -- Also on the disabled specs: outside a repository the walk up the tree
+  -- would otherwise run on every redraw.
+  local update = {
+    key = function(_, p)
+      return paths.cwd(p)
+    end,
+    interval = opts.interval or 5,
+  }
+  local cwd = paths.cwd(pane)
+  -- A remote cwd's path is not on this disk: a local repository there is not it.
+  if not cwd or paths.remote(pane) then
+    return { enabled = false, update = update }
+  end
   local name, detached = M.branch(cwd)
   if not name or (detached and opts.detached == false) then
-    return { enabled = false }
+    return { enabled = false, update = update }
   end
   return {
     enabled = true,
     cond = true,
     can_hide = true,
-    update = {
-      key = function(_, p)
-        return paths.cwd(p)
-      end,
-      interval = opts.interval or 5,
-    },
+    update = update,
     padding = { left = 1 },
     icon = {
       enabled = true,

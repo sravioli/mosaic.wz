@@ -45,6 +45,47 @@ function M.cwd(pane)
   return ok and M.from_url(url) or nil
 end
 
+---Whether the Pane's cwd names another machine (OSC 7 from an ssh session):
+---its path is then not on this disk.
+---@param  pane table|nil Pane
+---@return boolean
+function M.remote(pane)
+  if pane == nil then
+    return false
+  end
+  local ok, url = pcall(pane.get_current_working_dir, pane)
+  if not ok or url == nil then
+    return false
+  end
+  local host
+  if type(url) == "string" then
+    host = url:match "^file://([^/]*)/"
+  else
+    local hok, h = pcall(function()
+      return url.host
+    end)
+    host = hok and h or nil
+  end
+  if type(host) ~= "string" or host == "" then
+    return false
+  end
+  -- Names compare without their domain; IP addresses stay whole.
+  local function short(h)
+    h = h:lower()
+    if h:match "^[%d.]+$" or h:find(":", 1, true) then
+      return h
+    end
+    return h:match "^[^.]+" or h
+  end
+  host = short(host)
+  local wezterm = require "wezterm"
+  local hok, here = pcall(wezterm.hostname)
+  if host == "localhost" or host == "127.0.0.1" then
+    return false
+  end
+  return not (hok and type(here) == "string" and short(here) == host)
+end
+
 ---Working directory of a PaneInformation snapshot (`current_working_dir`).
 ---Separate from `M.cwd`: WezTerm raises on unknown PaneInformation fields,
 ---so the two kinds cannot be told apart by probing.

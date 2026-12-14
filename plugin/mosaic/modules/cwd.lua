@@ -17,7 +17,8 @@ local icons = deps.icons()
 
 return function(_, pane)
   local opts = config.option "cwd"
-  local cwd = fs.get_cwd(pane, opts.git_root ~= false)
+  -- A remote path is not on this disk: no git-root walk there.
+  local cwd = fs.get_cwd(pane, opts.git_root ~= false and not paths.remote(pane))
   if opts.home or opts.aliases or opts.max_length then
     cwd = paths.shorten(cwd, opts)
   end

@@ -227,13 +227,13 @@ describe("git", function()
     write(root .. "/.git/HEAD", "ref: refs/heads/feat/x\n")
     local _, right = bar(
       { preset = "minimal", layout = { right = { "git" } } },
-      { cwd = "file://host" .. root .. "/sub/dir" }
+      { cwd = "file://devbox" .. root .. "/sub/dir" }
     )
     assert.is_true(has(plain(right), "feat/x"), plain(right))
     write(root .. "/.git/HEAD", "0123456789abcdef\n")
     _, right = bar(
       { preset = "minimal", layout = { right = { "git" } } },
-      { cwd = "file://host" .. root }
+      { cwd = "file://devbox" .. root }
     )
     assert.is_true(has(plain(right), "0123456"), plain(right))
     os.execute("rm -rf '" .. root .. "'")
@@ -245,16 +245,91 @@ describe("git", function()
     write(root .. "/.git", "gitdir: " .. gitdir .. "\n")
     local _, right = bar(
       { preset = "minimal", layout = { right = { "git" } } },
-      { cwd = "file://host" .. root }
+      { cwd = "file://devbox" .. root }
     )
     assert.is_true(has(plain(right), "wt"), plain(right))
     local outside = tmpdir()
     _, right = bar(
       { preset = "minimal", layout = { right = { "git" } } },
-      { cwd = "file://host" .. outside }
+      { cwd = "file://devbox" .. outside }
     )
     assert.equal("", plain(right))
     os.execute("rm -rf '" .. root .. "' '" .. gitdir .. "' '" .. outside .. "'")
+  end)
+end)
+
+describe("leader conditions while drawing", function()
+  local function flag(cond_name)
+    return {
+      enabled = true,
+      cond = function(w, p)
+        return require("mosaic.engine.conditions")[cond_name](w, p)
+      end,
+      text = { enabled = true, value = "FLAG" },
+    }
+  end
+
+  it("shows a leader_inactive module only while the leader is down", function()
+    local opts = {
+      preset = "minimal",
+      layout = { right = { "flag" } },
+      modules = { flag = flag "leader_inactive" },
+    }
+    local _, right = bar(opts, { leader = false })
+    assert.is_true(has(plain(right), "FLAG"), plain(right))
+    _, right = bar(opts, { leader = true })
+    assert.is_false(has(plain(right), "FLAG"), plain(right))
+  end)
+end)
+
+describe("hostname", function()
+  local opts = { preset = "minimal", layout = { right = { "hostname" } } }
+
+  it("falls back to this machine for a pane without a cwd", function()
+    local _, right = bar(opts, {
+      pane = {
+        get_current_working_dir = function()
+          return nil
+        end,
+      },
+    })
+    assert.is_true(has(plain(right), "Devbox"), plain(right))
+  end)
+
+  it("keeps an IPv4 host whole and strips a name's domain", function()
+    local _, right = bar(opts, { cwd = "file://10.0.0.5/srv" })
+    assert.is_true(has(plain(right), "10.0.0.5"), plain(right))
+    _, right = bar(opts, { cwd = "file://server.example.com/srv" })
+    assert.is_true(has(plain(right), "Server"), plain(right))
+    assert.is_false(has(plain(right), "example"), plain(right))
+  end)
+end)
+
+describe("git off a local repository", function()
+  local function call_git(cwd)
+    package.loaded["mosaic.modules.git"] = nil
+    local _, _, _, pane = bar({ preset = "minimal", layout = { right = {} } }, { cwd = cwd })
+    return require "mosaic.modules.git"(nil, pane)
+  end
+
+  it("hides for another host's cwd even when the same path is a local repository", function()
+    local root = tmpdir()
+    assert(os.execute("mkdir -p '" .. root .. "/.git'"))
+    write(root .. "/.git/HEAD", "ref: refs/heads/local\n")
+    local spec = call_git("file://server.example.com" .. root)
+    assert.is_false(spec.enabled)
+    spec = call_git("file://devbox.lan" .. root) -- this machine, with a domain
+    assert.is_true(spec.enabled)
+    os.execute("rm -rf '" .. root .. "'")
+  end)
+
+  it("keeps its update interval when hidden, so a redraw does not walk the tree", function()
+    local outside = tmpdir()
+    local spec = call_git("file://devbox" .. outside)
+    assert.is_false(spec.enabled)
+    assert.is_table(spec.update)
+    assert.equal(5, spec.update.interval)
+    os.execute("rm -rf '" .. outside .. "'")
   end)
 end)
 
