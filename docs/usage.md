@@ -29,7 +29,7 @@ mosaic.setup {
 }
 ```
 
-`style` sets the colours and glyphs every module is decorated with:
+`style` sets the colours and glyphs that decorate every module:
 
 ```lua
 style = {
@@ -58,8 +58,9 @@ tabs = {
 ```
 
 See [colours](configuration.md#colours) for the values a colour accepts and
-[option keys](configuration.md#option-keys) for every key. A module that sets its own `style`
-is left exactly as it is: that is the escape hatch for a fully custom look.
+[option keys](configuration.md#option-keys) for every key. mosaic leaves a
+module that sets its own `style` exactly as it is. That is the escape hatch
+for a fully custom look.
 Set `decorate` to replace the preset's decorator for every module, or wrap a
 module in code with `mosaic.extend`.
 
@@ -98,8 +99,8 @@ anything that costs more than a table lookup (sampling, process queries).
 ## Centre modules
 
 WezTerm's tab bar has a left and a right status but no centre, so mosaic
-makes one: `layout.center` modules are drawn where a centred block belongs,
-in the space the tabs and the right modules leave.
+makes one. It draws `layout.center` modules where a centred block belongs,
+in the space that the tabs and the right modules leave.
 
 ```lua
 mosaic.setup {
@@ -113,16 +114,16 @@ mosaic.setup {
 }
 ```
 
-The right modules keep priority: the centre fits into what they leave, with
-the same fitting as any group, and moves out of the way of the tabs and the
-right modules (or hides, with `overflow = "hide"`). Decorators see
+The right modules keep priority. The centre fits into the space they leave,
+with the same fitting as any group. It moves out of the way of the tabs and
+the right modules, or hides with `overflow = "hide"`. Decorators see
 `ctx.side == "center"`. With the fancy tab bar the position is approximate,
 because its proportional font has no column grid.
 
 ## Choose the layout per window
 
 `layout` can be a function. It runs on every frame with the window and its
-active pane, so the bar can change with the workspace, the domain or the
+active pane. Thus the bar can change with the workspace, the domain or the
 active key table:
 
 ```lua

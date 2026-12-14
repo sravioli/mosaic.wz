@@ -18,7 +18,7 @@ mosaic.setup {
 ```
 
 - The plugin must be loaded (`wezterm.plugin.require`) before mosaic renders.
-- An integration's code is read only when a layout names it. Unused
+- mosaic reads an integration's code only when a layout names it. Unused
   integrations cost nothing.
 - `mosaic.discover()` lists the integrations your loaded plugins ship. It
   only lists file names and runs nothing.
@@ -59,6 +59,6 @@ Rules:
    user's preset, colours and separators. Use `accent` (a `theme.ansi` index
    or a colour) to hint a colour.
 6. Module names match `^[%w_]+$`.
-7. Don't give your own options the names of the [option keys](configuration.md#option-keys)
+7. Do not give your own options the names of the [option keys](configuration.md#option-keys)
    (`icon`, `text`, `cond`, ...) unless they mean the same thing: mosaic also
    merges those into your module's spec.

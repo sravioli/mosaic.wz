@@ -13,10 +13,10 @@ A status bar engine for [WezTerm](https://wezterm.org/).
 You build the bar from modules, and mosaic fits them into the columns the tab
 bar leaves free. Modules shrink to shorter variants, drop to icon-only,
 truncate, or hide, instead of overflowing. Pick one of thirteen presets for a
-working bar in two lines, or write your own modules: static tables or
-functions called on every repaint, with conditions, styles, separators,
-fitting strategies and per-module refresh caching, much like heirline.nvim
-components.
+working bar in two lines. You can also write your own modules, much like
+heirline.nvim components. A module is a static table or a function called on
+every repaint, with conditions, styles, separators, fitting strategies and
+per-module refresh caching.
 
 [Quick start](#quick-start) · [Presets](#pick-a-preset) · [Tabs and notices](#tabs-and-notices) · [Documentation](#documentation) · [License](#license)
 
@@ -28,15 +28,13 @@ You need WezTerm [`20230320-124340-559cb7b0`](https://wezterm.org/config/lua/wez
 or newer and a [Nerd Font](https://www.nerdfonts.com/) (or WezTerm's
 bundled Nerd Font Symbols fallback) for the presets' and modules' glyphs.
 
-mosaic loads its plugin dependencies itself with `wezterm.plugin.require`;
-local API modules on `package.path` take precedence over the remote ones.
+mosaic loads its plugin dependencies itself with `wezterm.plugin.require`.
+Local API modules on `package.path` take precedence over the remote ones.
 
 | Plugin                                             | Used for                                        | Loaded                  |
 | -------------------------------------------------- | ----------------------------------------------- | ----------------------- |
-| [warp.wz](https://github.com/sravioli/warp.wz)     | Strings, widths, paths, tables, child processes | Always                  |
-| [log.wz](https://github.com/sravioli/log.wz)       | Logging                                         | Always                  |
+| [warp.wz](https://github.com/sravioli/warp.wz)     | Strings, paths, processes, logs, styled cells   | Always                  |
 | [warden.wz](https://github.com/sravioli/warden.wz) | Option validation                               | Always                  |
-| [ribbon.wz](https://github.com/sravioli/ribbon.wz) | Building formatted cells                        | Always                  |
 | [sigil.wz](https://github.com/sravioli/sigil.wz)   | Icons of the built-in modules and presets       | When a layout names one |
 
 Some built-in modules read the system. Each program runs only while its
@@ -47,7 +45,7 @@ module is in a layout, and never from the drawing itself:
 | `/proc` (no program)                                                            | `cpu`, `ram`, `network` | Linux        | Read directly.                                                                                    |
 | `df`                                                                            | `disk`                  | Linux, macOS | Every 30 s.                                                                                       |
 | `ps`, `vm_stat`, `sysctl`, `netstat`                                            | `cpu`, `ram`, `network` | macOS        | Fast commands only.                                                                               |
-| [`playerctl`](https://github.com/altdesktop/playerctl), else systemd's `busctl` | `media`                 | Linux        | Either reads the players' MPRIS interface; with neither, `media` logs a warning and stays hidden. |
+| [`playerctl`](https://github.com/altdesktop/playerctl), else systemd's `busctl` | `media`                 | Linux        | Either reads the players' MPRIS interface. With neither, `media` logs a warning and stays hidden. |
 | `osascript`                                                                     | `media`                 | macOS        | Ships with macOS.                                                                                 |
 
 `git` and `kube` run no program: they read `.git/HEAD` and the kubeconfig
@@ -71,7 +69,7 @@ return config
 `apply_to_config` registers the `update-status` and `format-tab-title`
 handlers, sets `tab_bar_at_bottom` from `position`, and draws the new-tab
 button in the preset's style. In an existing config, keep its builder and
-return; add the import, setup and `apply_to_config`. Open a window: the
+its return. Add the import, setup and `apply_to_config`. Open a window: the
 workspace sits on the left, and directory, host, clock and battery on the
 right.
 
@@ -90,7 +88,7 @@ Coloured pills on the left, a powerline gradient on the right, slanted numbered 
 
 ### `minimal`
 
-Accent-coloured text on the bar background, no separators; plain numbered tabs.
+Accent-coloured text on the bar background with no separators, and plain numbered tabs.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="assets/presets/light/minimal.png">
@@ -108,7 +106,7 @@ Every module and tab is a rounded pill.
 
 ### `slanted`
 
-Every module and tab is a block with slanted edges (`/ … /`); the outermost modules stay flat against the window.
+Every module and tab is a block with slanted edges (`/ … /`). The outermost modules stay flat against the window.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="assets/presets/light/slanted.png">
@@ -197,8 +195,8 @@ Every module in its colour on one shared surface, thin dividers inside a group a
 </picture>
 
 Each preset supplies a layout, styles every module and tab, and draws the
-new-tab button to match. Presets are built only from the public API, so any
-of them can be reproduced, or forked, in your own config.
+new-tab button to match. Presets use only the public API, so you can
+reproduce or fork any of them in your own config.
 
 ### Mix presets
 
@@ -237,14 +235,14 @@ mosaic.setup {
   <img src="assets/showcase/dark/mix-module.png" alt="A pure bar with the workspace and the clock as bubbles pills" width="1400">
 </picture>
 
-Only the modules' look changes; tabs and the layout stay the top-level
+Only the modules' look changes. Tabs and the layout stay the top-level
 preset's. See [mixing presets](../docs/configuration.md#mixing-presets).
 
 ## Tabs and notices
 
-Every preset draws the tabs too, and they can say what runs in them, who
-needs you, and how far a build has got. These shots use `powerline` (the first
-three with the status bar off); the scenes are in
+Every preset draws the tabs too. Tabs can show what runs in them, which of
+them need you, and the progress of a build. These shots use `powerline` (the
+first three with the status bar off). The scenes are in
 `scripts/screenshot.wezterm.lua`.
 
 ### What runs where
@@ -305,7 +303,7 @@ rules = {
 
 Badges light up a tab on a bell, or when a script or an agent hook sets the
 `badge` user variable (`working`, `waiting`, `done`). The `badges` module
-counts them; `style.raw` draws it as plain coloured text beside the preset's
+counts them. `style.raw` draws it as plain coloured text beside the preset's
 segments:
 
 ```lua
@@ -325,10 +323,11 @@ printf '\e]1337;SetUserVar=badge=%s\a' "$(printf done | base64)"
 
 ### Build progress
 
-Programs that report progress (`OSC 9;4`, such as recent cargo and systemd, or your own
-scripts) fill a circle in their tab, turn it into an alert on error, or show
-an hourglass while the length is unknown. The `progress` module shows the
-active pane's. Needs a WezTerm nightly build.
+Some programs report progress with `OSC 9;4`, such as recent cargo and
+systemd, or your own scripts. Their tab fills a circle, turns it into an
+alert on error, or shows an hourglass while the length is unknown. The
+`progress` module shows the active pane's progress. This needs a WezTerm
+nightly build.
 
 ```lua
 tabs = { content = { "title", "progress" } },
@@ -347,11 +346,11 @@ printf '\e]9;4;1;64\e\\'   # 64%; state 2 is an error, 3 indeterminate, 0 clears
 
 ### Notices
 
-`mosaic.notify` shows a message for a while in the `notice` slot; put it in
+`mosaic.notify` shows a message for a while in the `notice` slot. Put it in
 the centre of the bar with `layout.center = { "notice" }`, and draw it plain
-with `style.raw = { "notice" }`. Plugins that don't
-depend on mosaic emit an event instead; this is how
-[jetpack.wz](https://github.com/sravioli/jetpack.wz) reports its progress:
+with `style.raw = { "notice" }`. Plugins that do not depend on mosaic emit an
+event instead. [jetpack.wz](https://github.com/sravioli/jetpack.wz) reports
+its progress this way:
 
 ```lua
 wezterm.emit("mosaic-notify", window, pane, "jetpack: updating kanagawa.wz 3/12", {
