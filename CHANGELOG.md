@@ -2,6 +2,21 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [1.1.1](https://github.com/sravioli/mosaic.wz/compare/e61967ed2835e0c076e49b5bfe47190c718a3939..1.1.1) - 2026-12-26
+#### Bug Fixes
+- (**modules**) show ssh on Windows and strip control characters - ([a7c5d50](https://github.com/sravioli/mosaic.wz/commit/a7c5d50708b3396f7005c8ade8465835e6842a8d)) - sravioli
+- (**types**) declare Mosaic.Options once - ([c16c314](https://github.com/sravioli/mosaic.wz/commit/c16c314a099d5e4d24948cf72d70db6a832d28c7)) - sravioli
+#### Documentation
+- rewrite the docs in plain language - ([e61967e](https://github.com/sravioli/mosaic.wz/commit/e61967ed2835e0c076e49b5bfe47190c718a3939)) - sravioli
+#### Continuous Integration
+- test against the current warp - ([1941c4a](https://github.com/sravioli/mosaic.wz/commit/1941c4a39a36c92d28b77c620a5902fadb4df205)) - sravioli
+#### Refactoring
+- (**types**) move .meta annotations into plugin/ - ([0936a8c](https://github.com/sravioli/mosaic.wz/commit/0936a8cfaa485fe1bcc9928e3ad492f9fd24252f)) - sravioli
+#### Style
+- (**readme**) realign tables - ([d398e7d](https://github.com/sravioli/mosaic.wz/commit/d398e7d408020fe3ea0237dafc9a7be6e78fb6f0)) - sravioli
+
+- - -
+
 ## [1.1.0](https://github.com/sravioli/mosaic.wz/compare/30d7567978381dc1eb806f4aa9b9f70936196327..1.1.0) - 2026-12-14
 #### Features
 - (**config**) set a preset per module or group - ([7471067](https://github.com/sravioli/mosaic.wz/commit/7471067cc9efec97740d946a46daf33564b089ac)) - sravioli
