@@ -31,7 +31,7 @@ jobs:
             git -C "../$name.wz" fetch -q --depth 1 "https://github.com/sravioli/$name.wz" "$ref"
             git -C "../$name.wz" checkout -q FETCH_HEAD
           done <<'EOF'
-          warp c052dc5b81bb3058d0676d2d3003ca08d4f0115b
+          warp 02b51a91c5ec3964e34f2a7a379f7054da52be28
           warden cf2e98982709459d52324c3b60d263e57ff1f107
           sigil 2555f3737c2821d70a21245e8eaf948d2acaa5b7
           EOF
