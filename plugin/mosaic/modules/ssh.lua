@@ -15,7 +15,7 @@ return function(_, pane)
     return cell("Status.ssh", host)
   end
   local pok, path = pcall(pane.get_foreground_process_name, pane)
-  if pok and path and fs.basename(path) == "ssh" then
+  if pok and path and fs.basename(path):gsub("%.exe$", "") == "ssh" then
     return cell("Status.ssh", "ssh")
   end
   return { enabled = false }

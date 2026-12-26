@@ -8,6 +8,7 @@ local cond = require "mosaic.engine.conditions"
 local deps = require "mosaic.engine.deps"
 
 local fs = deps.warp.filesystem
+local paths = require "mosaic.engine.paths"
 local icons = deps.icons()
 
 return function(_, pane)
@@ -23,7 +24,7 @@ return function(_, pane)
     },
     text = {
       enabled = true,
-      value = fs.get_hostname(pane),
+      value = paths.clean(fs.get_hostname(pane)),
       padding = 1,
     },
   }

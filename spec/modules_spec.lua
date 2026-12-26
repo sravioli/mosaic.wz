@@ -143,7 +143,16 @@ describe("built-in modules", function()
     assert.equal("box", text_of(call("ssh", nil, pane { domain = "SSH:box" })))
     assert.equal("box", text_of(call("ssh", nil, pane { domain = "SSHMUX:box" })))
     assert.equal("ssh", text_of(call("ssh", nil, pane { process = "/usr/bin/ssh" })))
+    assert.equal("ssh", text_of(call("ssh", nil, pane { process = "C:/OpenSSH/ssh.exe" })))
     assert.is_nil(call("ssh", nil, pane { domain = "SSH:box" }).update)
+  end)
+
+  it("drops control characters that a program put in its cwd or user vars", function()
+    local evil =
+      pane { cwd = "file://ho%1Bst/srv/a%1B[31m/b%0A", vars = { WEZTERM_USER = "a\27[31m\nb" } }
+    for _, name in ipairs { "cwd", "parent", "username" } do
+      assert.is_nil(text_of(call(name, nil, evil)):find "%c", name)
+    end
   end)
 
   it("cwd caches its git-root walk per pane directory", function()

@@ -42,7 +42,7 @@ return function(_, pane)
     },
     text = {
       enabled = true,
-      value = cwd,
+      value = paths.clean(cwd),
       padding = 1,
     },
   }

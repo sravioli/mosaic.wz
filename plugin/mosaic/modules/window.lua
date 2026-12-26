@@ -5,6 +5,7 @@
 ---Title of the window (the active tab's title, else the active pane's).
 
 local cell = require "mosaic.modules.cell"
+local paths = require "mosaic.engine.paths"
 
 return function(window, pane)
   local title
@@ -19,5 +20,5 @@ return function(window, pane)
   if title == "" then
     return { enabled = false }
   end
-  return cell("Status.window", title)
+  return cell("Status.window", paths.clean(title))
 end

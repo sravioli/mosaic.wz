@@ -196,7 +196,7 @@ function M.compose(list, ctx, max, title_fn)
           color = ((ctx.style or {}).colors or {}).icon
         end
         pieces[#pieces + 1] =
-          { text = tostring(text), literal = item.kind == "literal", color = color }
+          { text = paths.clean(text), literal = item.kind == "literal", color = color }
       end
     end
   end

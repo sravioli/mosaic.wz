@@ -6,6 +6,7 @@
 ---follows ssh sessions), otherwise $USER / %USERNAME%.
 
 local cell = require "mosaic.modules.cell"
+local paths = require "mosaic.engine.paths"
 
 return function(_, pane)
   local ok, vars = pcall(pane.get_user_vars, pane)
@@ -13,5 +14,5 @@ return function(_, pane)
   if not name or name == "" then
     return { enabled = false }
   end
-  return cell("Status.user", name)
+  return cell("Status.user", paths.clean(name))
 end
